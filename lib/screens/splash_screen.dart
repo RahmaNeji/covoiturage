@@ -19,9 +19,9 @@ class _SplashScreenState extends State<SplashScreen> {
       body: GestureDetector(
         onTap: () {
           Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => OnboardingScreen()),
-            );
+            context,
+            MaterialPageRoute(builder: (context) => OnboardingScreen()),
+          );
         },
         child: Container(
           width: size.width,
@@ -37,23 +37,10 @@ class _SplashScreenState extends State<SplashScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                SvgPicture.asset('assets/logo_covoitX.svg',),
-         
-                SizedBox(
-                  height: size.height * 0.5,
-                  width: double.infinity,
-                  child: Stack(
-                    children: [
-                      Center(
-                        child: SvgPicture.asset(
-                          'assets/map_tunisia.svg',
-                        fit: BoxFit.cover,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 30),
+                SizedBox(height: 30),
+                SvgPicture.asset('assets/logo_covoitX.svg', height: 150),
+                SvgPicture.asset('assets/map_tunisia.svg'),
+                const SizedBox(height: 10),
                 Text(
                   'CovoitX is the smartest way to\nmove around in your country',
                   textAlign: TextAlign.center,
@@ -63,7 +50,7 @@ class _SplashScreenState extends State<SplashScreen> {
                     color: Colors.white,
                   ),
                 ),
-                const SizedBox(height: 100),
+                const Spacer(),
                 Text(
                   'Ride Smart, Ride Fast, Pay Less',
                   textAlign: TextAlign.center,
