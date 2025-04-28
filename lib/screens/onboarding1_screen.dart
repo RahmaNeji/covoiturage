@@ -1,3 +1,4 @@
+import 'package:covoiturage_mobile/screens/onboarding2_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -8,81 +9,96 @@ class OnboardingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Size size = MediaQuery.of(context).size;
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
-        elevation: 0,
-        leading: const SizedBox(), // pas de back button
+
+        leading:  IconButton(onPressed: (){}, icon: Icon(Icons.arrow_back, size: 30,)),
         actions: [
           TextButton(
             onPressed: () {
-              // Tu peux naviguer vers un écran de login ou home ici
             },
             child: Text(
               "Skip",
-              style: GoogleFonts.poppins(fontSize: 14, color: Colors.green),
+              style: GoogleFonts.poppins(fontSize: 14, color: Colors.green, fontWeight: FontWeight.w700),
             ),
           ),
         ],
       ),
-      body: SafeArea(
-        child: Padding(
+      body:  Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(
             children: [
-              const SizedBox(height: 30),
+               SizedBox(height: size.height * 0.09), 
               SvgPicture.asset(
-                'assets/illustration_onboarding.svg',
-                height: 250,
+                'assets/Anywhere you are.svg',
+          
               ),
-              const SizedBox(height: 30),
+               SizedBox(height: size.height * 0.09),
               Text(
                 "Anywhere you are",
                 textAlign: TextAlign.center,
                 style: GoogleFonts.poppins(
-                  fontSize: 20,
+                  fontSize: 27,
                   fontWeight: FontWeight.w600,
                   color: Colors.black,
                 ),
               ),
-              const SizedBox(height: 10),
-              Text(
-                "CovoitX connects you to reliable\nrides no matter where you are,\nquickly and affordably.",
-                textAlign: TextAlign.center,
-                style: GoogleFonts.poppins(
-                  fontSize: 14,
-                  color: Colors.grey[600],
+              const SizedBox(height: 15),
+              SizedBox(
+                width: size.width * 0.6,
+                child: Text(
+                  "No matter where you are, our service is designed to be with you everywhere , our platform stays accessible and reliable, ensuring a smooth experience tailored to your location.",
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.poppins(
+                    fontSize: 14,
+                    color: Colors.grey[600],
+                  ),
                 ),
               ),
-              const Spacer(),
+                 SizedBox(height: size.height * 0.09),
+                
               GestureDetector(
                 onTap: () {
-                  // vers page suivante (ex: login ou home)
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const SplashScreen()),
-                  );
+                   Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => Onboarding2Screen()),
+            );
                 },
-                child: Container(
-                  width: 64,
-                  height: 64,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      colors: [Color(0xFF1ADE31), Color(0xFF298632)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
+                child:   Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        SizedBox(
+                          width: 75,
+                          height: 75,
+                          child: CircularProgressIndicator(
+                            value: 0.35, // progression 0.6,,,,,0.8,,,,,,1
+                            backgroundColor: Color(0xFFB9E5C1),
+                            valueColor: const AlwaysStoppedAnimation<Color>  (Color(0xFF08B783)),
+                            strokeWidth: 4,
+                          ),
+                        ),
+                        Container(
+                    width: 64,
+                    height: 64,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                     color: Color(0xFF08B783)
                     ),
+                    child: const Icon(Icons.arrow_forward, color: Colors.grey),
                   ),
-                  child: const Icon(Icons.arrow_forward, color: Colors.white),
-                ),
+                                               
+                           
+                      ],
+                    ),
               ),
               const SizedBox(height: 20),
             ],
           ),
         ),
-      ),
+    
     );
   }
 }

@@ -10,8 +10,7 @@ class CovoitXApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'CovoitX',
-      home: SplashScreen(), // ou SplashScreen() selon le point d'entrée
+      home: SplashScreen(),
     );
   }
 }
