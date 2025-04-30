@@ -376,8 +376,8 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                     height: 20,
                   ),
                   const SizedBox(width: 8),
-                  VerticalDivider(color: dividerColor, thickness: 1, width: 10),
-                  const SizedBox(width: 6),
+                  Container(height: 35, width: 2, color: dividerColor),
+                  const SizedBox(width: 8),
                   Text(
                     "+216",
                     style: GoogleFonts.poppins(
@@ -410,6 +410,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
           ),
           validator: (value) {
             if (value == null || value.isEmpty)
+              // ignore: curly_braces_in_flow_control_structures
               return "Phone number is required";
             if (value.length < 8) return "Enter a valid phone number";
             return null;

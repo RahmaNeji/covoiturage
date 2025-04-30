@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class SetNewPasswordScreen extends StatefulWidget {
-  const SetNewPasswordScreen({Key? key}) : super(key: key);
+  const SetNewPasswordScreen({super.key});
 
   @override
   State<SetNewPasswordScreen> createState() => _SetNewPasswordScreenState();

@@ -33,14 +33,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _OnboardingData(
       title: "Easy Booking",
       subtitle:
-          "Booking a ride has never been this simple. With just a few taps, you can find a driver, choose your destination, confirm your trip, and be on your way — no waiting, no complications. Get a ride in seconds — it’s that easy.",
+          "Booking a ride has never been this simple. With just a few taps, you can find a driver, choose your destination, confirm your trip, and be on your way — no waiting, no complications. Get a ride in seconds — it's that easy.",
       imagePath: "assets/easy_booking.svg",
-    ),
-    _OnboardingData(
-      title: "Realtime Tracking",
-      subtitle:
-          "Know exactly where your driver is at every moment. Track your ride live, get real-time updates, and view the driver's current location directly on the map.",
-      imagePath: "assets/realtime_tracking.svg",
     ),
   ];
 
