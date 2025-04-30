@@ -83,7 +83,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-
   @override
   Widget build(BuildContext context) {
     Size size = MediaQuery.of(context).size;
@@ -111,19 +110,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                 )
                 : null,
-        actions: [
-          TextButton(
-            onPressed: _navigateToWelcome,
-            child: Text(
-              "Skip",
-              style: GoogleFonts.poppins(
-                fontSize: 14,
-                color: Colors.green,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
+        actions:
+            _currentPage < onboardingData.length - 1
+                ? [
+                  TextButton(
+                    onPressed: () {
+                      _stopAutoPlay(); // optionnel : arrêter le timer
+                      _pageController.jumpToPage(onboardingData.length - 1);
+                    },
+                    child: Text(
+                      "Skip",
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        color: Colors.green,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ]
+                : [],
       ),
       body: Column(
         children: [

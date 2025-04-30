@@ -1,7 +1,11 @@
+import 'package:covoiturage_mobile/screens/create_account_screen.dart';
+import 'package:covoiturage_mobile/screens/enable_location_screen.dart';
+import 'package:covoiturage_mobile/screens/forgot_password_screen.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'welcome_screen.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
@@ -11,7 +15,11 @@ class SignInScreen extends StatefulWidget {
 }
 
 class _SignInScreenState extends State<SignInScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _rememberMe = false;
 
   @override
   Widget build(BuildContext context) {
@@ -20,207 +28,319 @@ class _SignInScreenState extends State<SignInScreen> {
         title: const Text(""),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (context) => const WelcomeScreen()),
-            );
-          },
+          onPressed: () => Navigator.pop(context),
         ),
         elevation: 0,
         backgroundColor: Colors.transparent,
         foregroundColor: Colors.black,
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Title
-            Text(
-              "Sign in to your account",
-              style: GoogleFonts.poppins(
-                fontSize: 24,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 10),
-
-            // Subtitle
-            Text.rich(
-              TextSpan(
-                text: "Hi, Welcome back! Sign in to your ",
-                style: GoogleFonts.poppins(fontSize: 14, color: Colors.grey[600]),
-                children: [
-                  TextSpan(
-                    text: "CovoitX",
-                    style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
-                  ),
-                  const TextSpan(text: " account to continue your journey."),
-                ],
-              ),
-            ),
-            const SizedBox(height: 30),
-
-            // Email/Phone input
-            _buildTextField(hint: "Email or Phone Number", icon: Icons.email_outlined),
-            const SizedBox(height: 16),
-
-            // Password input
-            _buildPasswordField(),
-
-            const SizedBox(height: 8),
-
-            // Remember me & Forgot password
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: SingleChildScrollView(
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Checkbox(value: false, onChanged: (_) {}),
-                    Text("Remember me", style: GoogleFonts.poppins(fontSize: 12)),
-                  ],
+                Center(
+                  child: SvgPicture.asset(
+                    'assets/logo_covoitX.svg',
+                    height: 80,
+                    color: const Color(0xFF1ADE31),
+                  ),
                 ),
-                TextButton(
-                  onPressed: () {},
+                const SizedBox(height: 10),
+                Center(
                   child: Text(
-                    "Forgot Password?",
+                    "Sign in to your account",
                     style: GoogleFonts.poppins(
-                      fontSize: 12,
-                      color: const Color(0xFF008955),
-                      fontWeight: FontWeight.w500,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                )
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            // Sign in button
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF008955),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                ),
+                const SizedBox(height: 15),
+                RichText(
+                  text: TextSpan(
+                    style: GoogleFonts.poppins(
+                      fontSize: 16,
+                      color: Colors.grey[600],
+                    ),
+                    children: [
+                      const TextSpan(
+                        text: "Hi, Welcome back! Sign in to your ",
+                      ),
+                      TextSpan(
+                        text: "CovoitX",
+                        style: GoogleFonts.poppins(
+                          fontWeight: FontWeight.bold,
+                          color: Colors.grey[700],
+                        ),
+                      ),
+                      const TextSpan(
+                        text: " account to continue your journey.",
+                      ),
+                    ],
                   ),
                 ),
-                onPressed: () {},
-                child: Text(
-                  "Sign In",
-                  style: GoogleFonts.poppins(
-                    fontSize: 16,
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                  ),
+                const SizedBox(height: 25),
+                _buildTextField(
+                  label: "Email",
+                  icon: Icons.email_outlined,
+                  controller: _emailController,
+                  email: true,
                 ),
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            // Divider with "or"
-            Row(
-              children: [
-                const Expanded(child: Divider(thickness: 1)),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Text("or", style: GoogleFonts.poppins()),
+                const SizedBox(height: 15),
+                _buildPasswordField(
+                  label: "Password",
+                  obscure: _obscurePassword,
+                  toggle:
+                      () =>
+                          setState(() => _obscurePassword = !_obscurePassword),
+                  controller: _passwordController,
                 ),
-                const Expanded(child: Divider(thickness: 1)),
-              ],
-            ),
-            const SizedBox(height: 20),
-
-            // Social buttons
-            _buildSocialButton("Sign in with Gmail", FontAwesomeIcons.google),
-            const SizedBox(height: 12),
-            _buildSocialButton("Sign in with Facebook", FontAwesomeIcons.facebookF),
-            const SizedBox(height: 12),
-            _buildSocialButton("Sign in with Apple", FontAwesomeIcons.apple),
-
-            const SizedBox(height: 30),
-
-            // Sign up prompt
-            Center(
-              child: Text.rich(
-                TextSpan(
-                  text: "Don’t have an account? ",
-                  style: GoogleFonts.poppins(),
+                const SizedBox(height: 10),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    TextSpan(
-                      text: "Sign Up",
-                      style: GoogleFonts.poppins(
-                        color: const Color(0xFF008955),
-                        fontWeight: FontWeight.w600,
+                    Row(
+                      children: [
+                        Checkbox(
+                          value: _rememberMe,
+                          activeColor: const Color(0xFF008955),
+                          onChanged: (value) {
+                            setState(() {
+                              _rememberMe = value!;
+                            });
+                          },
+                        ),
+                        Text(
+                          "Remember me",
+                          style: GoogleFonts.poppins(
+                            color: Colors.grey[700],
+                            fontWeight: FontWeight.w500,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ],
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const ForgotPasswordScreen(),
+                          ),
+                        );
+                      },
+                      child: Text(
+                        "Forgot Password?",
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: const Color(0xFF008955),
+                        ),
                       ),
                     ),
                   ],
                 ),
-              ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      if (_formKey.currentState!.validate()) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const EnableLocationScreen(),
+                          ),
+                        );
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF008955),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    child: Text(
+                      "Sign In",
+                      style: GoogleFonts.poppins(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    const Expanded(child: Divider()),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Text("or", style: GoogleFonts.poppins()),
+                    ),
+                    const Expanded(child: Divider()),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () {},
+                    icon: const FaIcon(FontAwesomeIcons.google, size: 20),
+                    label: Text(
+                      "Sign in with Gmail",
+                      style: GoogleFonts.poppins(
+                        fontSize: 15,
+                        color: Colors.black87,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      side: const BorderSide(color: Colors.grey),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Center(
+                  child: RichText(
+                    text: TextSpan(
+                      text: "Don't have an account ? ",
+                      style: GoogleFonts.poppins(color: Colors.black87),
+                      children: [
+                        TextSpan(
+                          text: "Sign Up",
+                          style: GoogleFonts.poppins(
+                            color: const Color(0xFF008955),
+                            fontWeight: FontWeight.w600,
+                          ),
+                          recognizer:
+                              TapGestureRecognizer()
+                                ..onTap = () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder:
+                                          (_) => const CreateAccountScreen(),
+                                    ),
+                                  );
+                                },
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 30),
+              ],
             ),
-            const SizedBox(height: 20),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildTextField({required String hint, required IconData icon}) {
-    return TextField(
+  Widget _buildTextField({
+    required String label,
+    required IconData icon,
+    required TextEditingController controller,
+    bool email = false,
+  }) {
+    return TextFormField(
+      controller: controller,
+      style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w500),
       decoration: InputDecoration(
+        labelText: label,
+        labelStyle: GoogleFonts.poppins(
+          color: const Color(0xFFA0A0A0),
+          fontSize: 15,
+        ),
+        floatingLabelStyle: GoogleFonts.poppins(
+          color: const Color(0xFF008955),
+          fontWeight: FontWeight.w600,
+        ),
         prefixIcon: Icon(icon, color: Colors.green),
-        hintText: hint,
-        hintStyle: GoogleFonts.poppins(fontSize: 14),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 16,
         ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Color(0xFFB8B8B8), width: 1.5),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Color(0xFF008955), width: 2),
+        ),
+        errorStyle: GoogleFonts.poppins(fontSize: 13, color: Colors.red),
       ),
+      validator: (value) {
+        if (value == null || value.isEmpty) return "$label is required";
+        if (email &&
+            !RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w]{2,4}').hasMatch(value)) {
+          return "Enter a valid email";
+        }
+        return null;
+      },
     );
   }
 
-  Widget _buildPasswordField() {
-    return TextField(
-      obscureText: _obscurePassword,
+  Widget _buildPasswordField({
+    required String label,
+    required bool obscure,
+    required VoidCallback toggle,
+    required TextEditingController controller,
+  }) {
+    return TextFormField(
+      controller: controller,
+      obscureText: obscure,
+      style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w500),
       decoration: InputDecoration(
-        hintText: "Password",
-        hintStyle: GoogleFonts.poppins(fontSize: 14),
+        labelText: label,
+        labelStyle: GoogleFonts.poppins(
+          color: const Color(0xFFA0A0A0),
+          fontSize: 15,
+        ),
+        floatingLabelStyle: GoogleFonts.poppins(
+          color: const Color(0xFF008955),
+          fontWeight: FontWeight.w600,
+          fontSize: 15,
+        ),
         prefixIcon: const Icon(Icons.lock_outline, color: Colors.green),
         suffixIcon: IconButton(
           icon: Icon(
-            _obscurePassword ? Icons.visibility_off : Icons.visibility,
+            obscure ? Icons.visibility_off : Icons.visibility,
             color: Colors.grey,
           ),
-          onPressed: () {
-            setState(() {
-              _obscurePassword = !_obscurePassword;
-            });
-          },
+          onPressed: toggle,
         ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 16,
         ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Color(0xFFB8B8B8), width: 1.5),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Color(0xFF008955), width: 2),
+        ),
+        errorStyle: GoogleFonts.poppins(fontSize: 13, color: Colors.red),
       ),
-    );
-  }
-
-  Widget _buildSocialButton(String text, IconData icon) {
-    return SizedBox(
-      width: double.infinity,
-      height: 48,
-      child: OutlinedButton.icon(
-        onPressed: () {},
-        icon: FaIcon(icon, size: 20, color: Colors.black),
-        label: Text(
-          text,
-          style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w500),
-        ),
-        style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: Color(0xFFE0E0E0)),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        ),
-      ),
+      validator: (value) {
+        if (value == null || value.isEmpty) return "Password is required";
+        return null;
+      },
     );
   }
 }

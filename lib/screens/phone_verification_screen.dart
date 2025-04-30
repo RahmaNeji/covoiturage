@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:covoiturage_mobile/screens/create_account_screen.dart';
+import 'package:covoiturage_mobile/screens/verification_success_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pinput/pinput.dart';
@@ -128,14 +129,16 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                     ),
                     TextButton(
                       onPressed: _secondsRemaining == 0 ? _resendCode : null,
+                      style: TextButton.styleFrom(
+                        foregroundColor: const Color(
+                          0xFF008955,
+                        ), // couleur pour tous les états
+                      ),
                       child: Text(
                         "Resend again",
                         style: GoogleFonts.poppins(
-                          color:
-                              _secondsRemaining == 0
-                                  ? Colors.green[700]
-                                  : Colors.grey,
                           fontWeight: FontWeight.w600,
+                          fontSize: 14,
                         ),
                       ),
                     ),
@@ -158,8 +161,14 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
               height: 45,
               child: ElevatedButton(
                 onPressed: () {
-                  // Vérification finale
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const VerificationSuccessScreen(),
+                    ),
+                  );
                 },
+
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF008955),
                   shape: RoundedRectangleBorder(
