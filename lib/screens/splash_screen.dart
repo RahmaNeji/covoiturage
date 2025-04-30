@@ -18,7 +18,7 @@ class _SplashScreenState extends State<SplashScreen> {
     return Scaffold(
       body: GestureDetector(
         onTap: () {
-          Navigator.push(
+          Navigator.pushReplacement(
             context,
             MaterialPageRoute(builder: (context) => OnboardingScreen()),
           );

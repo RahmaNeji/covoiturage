@@ -1,3 +1,5 @@
+import 'package:covoiturage_mobile/screens/reset_password_email_screen.dart';
+import 'package:covoiturage_mobile/screens/reset_password_phone_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -10,7 +12,7 @@ class ForgotPasswordScreen extends StatefulWidget {
 }
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
-  String selectedMethod = 'email';
+  String? _selectedOption; // 'email' or 'phone'
 
   @override
   Widget build(BuildContext context) {
@@ -19,10 +21,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         title: const Text(""),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () {
+            setState(() {
+              _selectedOption = null;
+            });
+            Navigator.pop(context);
+          },
         ),
         elevation: 0,
-        backgroundColor: Colors.transparent,
+        backgroundColor: const Color.fromARGB(0, 255, 255, 255),
         foregroundColor: Colors.black,
       ),
       body: Padding(
@@ -34,6 +41,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               child: SvgPicture.asset(
                 'assets/logo_covoitX.svg',
                 height: 80,
+                // ignore: deprecated_member_use
                 color: const Color(0xFF1ADE31),
               ),
             ),
@@ -60,43 +68,46 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             ),
             const SizedBox(height: 32),
             _buildOptionTile(
+              optionKey: 'email',
               icon: Icons.email_outlined,
               label: "Email",
-              value: "email",
               subtitle: "********@mail.com",
+              onTap: () async {
+                setState(() {
+                  _selectedOption = 'email';
+                });
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const ResetPasswordEmailScreen(),
+                  ),
+                );
+                setState(() {
+                  _selectedOption = null;
+                });
+              },
             ),
             const SizedBox(height: 16),
             _buildOptionTile(
+              optionKey: 'phone',
               icon: Icons.phone_outlined,
               label: "Phone Number",
-              value: "phone",
               subtitle: "**** **** 2345",
-            ),
-            const Spacer(),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  // Handle continue
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF008955),
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+              onTap: () async {
+                setState(() {
+                  _selectedOption = 'phone';
+                });
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const ResetPasswordPhoneScreen(),
                   ),
-                ),
-                child: Text(
-                  "Continue",
-                  style: GoogleFonts.poppins(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
+                );
+                setState(() {
+                  _selectedOption = null;
+                });
+              },
             ),
-            const SizedBox(height: 20),
           ],
         ),
       ),
@@ -104,41 +115,32 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   Widget _buildOptionTile({
+    required String optionKey,
     required IconData icon,
     required String label,
     required String subtitle,
-    required String value,
+    required VoidCallback onTap,
   }) {
-    final bool isSelected = selectedMethod == value;
+    final bool isSelected = _selectedOption == optionKey;
+
     return InkWell(
-      onTap: () => setState(() => selectedMethod = value),
+      onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           border: Border.all(
-            color: isSelected ? const Color(0xFF008955) : const Color(0xFFB8B8B8),
+            color: isSelected ? const Color(0xFF008955) : Colors.grey.shade300,
             width: 1.5,
           ),
           borderRadius: BorderRadius.circular(12),
-          color: Colors.white,
-          boxShadow: [
-            if (!isSelected)
-              BoxShadow(
-                color: Colors.grey.shade200,
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-          ],
+          color: const Color.fromARGB(255, 255, 255, 255),
         ),
         child: Row(
           children: [
             CircleAvatar(
               radius: 22,
-              backgroundColor: isSelected ? const Color(0xFF008955) : Colors.grey.shade200,
-              child: Icon(
-                icon,
-                color: isSelected ? Colors.white : Colors.black54,
-              ),
+              backgroundColor: const Color(0xFF008955),
+              child: Icon(icon, color: Colors.white),
             ),
             const SizedBox(width: 16),
             Column(
