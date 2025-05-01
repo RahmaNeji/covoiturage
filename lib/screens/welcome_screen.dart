@@ -13,7 +13,7 @@ class WelcomeScreen extends StatelessWidget {
     final size = MediaQuery.of(context).size;
 
     return Scaffold(
-      backgroundColor: const Color.fromARGB(255, 255, 255, 255),
+      backgroundColor: Colors.white, // <-- fond blanc ici
       body: Column(
         children: [
           Expanded(

@@ -13,14 +13,14 @@ class EnableLocationScreen extends StatefulWidget {
 class _EnableLocationScreenState extends State<EnableLocationScreen> {
   void _simulateLocationEnable() {
     // Ici, tu peux simuler l'activation de la localisation
-    Navigator.pushReplacement(
+    Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => const WelcomeScreen()),
     );
   }
 
   void _skipLocation() {
-    Navigator.pushReplacement(
+    Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => const WelcomeScreen()),
     );

@@ -2,8 +2,8 @@ import 'package:covoiturage_mobile/screens/enable_location_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-class VerificationSuccessScreen extends StatelessWidget {
-  const VerificationSuccessScreen({super.key});
+class SuccessVerificationAccountScreen extends StatelessWidget {
+  const SuccessVerificationAccountScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -14,10 +14,10 @@ class VerificationSuccessScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.verified, color: Color(0xFF008955), size: 80),
+              const Icon(Icons.verified_user, color: Color(0xFF008955), size: 80),
               const SizedBox(height: 20),
               Text(
-                "Phone Verified!",
+                "Account Verified!",
                 style: GoogleFonts.poppins(
                   fontSize: 24,
                   fontWeight: FontWeight.w600,
@@ -25,7 +25,7 @@ class VerificationSuccessScreen extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                "Your phone number has been successfully verified.",
+                "Your account has been successfully verified. You can now enjoy all features.",
                 textAlign: TextAlign.center,
                 style: GoogleFonts.poppins(
                   fontSize: 14,
@@ -35,7 +35,6 @@ class VerificationSuccessScreen extends StatelessWidget {
               const SizedBox(height: 30),
               SizedBox(
                 width: double.infinity,
-                height: 45,
                 child: ElevatedButton(
                   onPressed: () {
                     Navigator.pushAndRemoveUntil(
@@ -43,19 +42,21 @@ class VerificationSuccessScreen extends StatelessWidget {
                       MaterialPageRoute(
                         builder: (context) => const EnableLocationScreen(),
                       ),
-                      (route) => false, // supprime tout l'historique
+                      (route) => false,
                     );
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF008955),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(10),
                     ),
                   ),
                   child: Text(
                     "Continue",
                     style: GoogleFonts.poppins(
-                      fontSize: 16,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
                       color: Colors.white,
                     ),
                   ),
