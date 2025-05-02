@@ -391,7 +391,7 @@ Widget _buildGoogleSignUpButton() {
             ),
             const SizedBox(width: 12),
             Text(
-              "Sign in with Google",
+              "Sign up with Google",
               style: GoogleFonts.poppins(
                 fontSize: 15,
                 color: _textColor,

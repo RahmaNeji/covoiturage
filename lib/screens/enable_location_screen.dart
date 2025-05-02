@@ -1,27 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'welcome_screen.dart';
+import 'home_screen.dart';
 
-class EnableLocationScreen extends StatefulWidget {
+class EnableLocationScreen extends StatelessWidget {
   const EnableLocationScreen({super.key});
 
-  @override
-  State<EnableLocationScreen> createState() => _EnableLocationScreenState();
-}
-
-class _EnableLocationScreenState extends State<EnableLocationScreen> {
-  void _simulateLocationEnable() {
-    // Simuler l'activation de la localisation
-    Navigator.push(
+  // Fonction pour gérer la navigation avec animation de glissement
+  void _goToHome(BuildContext context) {
+    Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (context) => const WelcomeScreen()),
-    );
-  }
+      PageRouteBuilder(
+        pageBuilder:
+            (context, animation, secondaryAnimation) => const HomeScreen(),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          // Animation de glissement
+          var begin = Offset(1.0, 0.0); // Départ depuis la droite
+          var end = Offset.zero; // Arrivée à la position finale
+          var curve = Curves.easeInOut; // Courbe de l'animation
 
-  void _skipLocation() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const WelcomeScreen()),
+          var tween = Tween(
+            begin: begin,
+            end: end,
+          ).chain(CurveTween(curve: curve));
+          var offsetAnimation = animation.drive(tween);
+
+          return SlideTransition(position: offsetAnimation, child: child);
+        },
+      ),
     );
   }
 
@@ -32,18 +37,15 @@ class _EnableLocationScreenState extends State<EnableLocationScreen> {
         fit: StackFit.expand,
         children: [
           // Image de fond
-          Image.asset(
-            'assets/carte.png',
-            fit: BoxFit.cover,
-          ),
+          Image.asset('assets/carte.png', fit: BoxFit.cover),
           Center(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0),  // Padding ajouté pour le côté
+              padding: const EdgeInsets.symmetric(horizontal: 24.0),
               child: Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
                   // ignore: deprecated_member_use
-                  color: Colors.white.withOpacity(0.9),  // Légère transparence pour un effet moderne
+                  color: Colors.white.withOpacity(0.9),
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
@@ -57,20 +59,21 @@ class _EnableLocationScreenState extends State<EnableLocationScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Animated Location Pin
-                        Container(
-                          padding: const EdgeInsets.all(20),
-                          decoration: BoxDecoration(
-                            color: const Color.fromARGB(255, 208, 245, 211),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.location_pin,
-                            size: 60,
-                            color: Color(0xFF008955),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
+                    // Icône mise à jour
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFD0F5D3),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.my_location_outlined,
+                        size: 50,
+                        color: Color(0xFF008955),
+                      ),
+                    ),
+                    const SizedBox(height: 15),
+
                     // Titre
                     Text(
                       "Enable your location",
@@ -94,6 +97,7 @@ class _EnableLocationScreenState extends State<EnableLocationScreen> {
                         height: 1.5,
                       ),
                     ),
+
                     const SizedBox(height: 30),
 
                     // Bouton "Use my location"
@@ -110,7 +114,7 @@ class _EnableLocationScreenState extends State<EnableLocationScreen> {
                           // ignore: deprecated_member_use
                           shadowColor: const Color(0xFF008955).withOpacity(0.3),
                         ),
-                        onPressed: _simulateLocationEnable,
+                        onPressed: () => _goToHome(context),
                         child: Text(
                           "Use my location",
                           style: GoogleFonts.poppins(
@@ -125,15 +129,16 @@ class _EnableLocationScreenState extends State<EnableLocationScreen> {
 
                     // Lien "Skip for now"
                     TextButton(
-                      onPressed: _skipLocation,
-                      child: Text(
-                        "Skip for now",
-                        style: GoogleFonts.poppins(
+                      onPressed: () => _goToHome(context),
+                      style: TextButton.styleFrom(
+                        foregroundColor: Colors.grey[700],
+                        textStyle: GoogleFonts.poppins(
                           fontSize: 14,
-                          color: Colors.grey[600],
                           fontWeight: FontWeight.w500,
+                          decoration: TextDecoration.none,
                         ),
                       ),
+                      child: const Text("Skip for now"),
                     ),
                   ],
                 ),
