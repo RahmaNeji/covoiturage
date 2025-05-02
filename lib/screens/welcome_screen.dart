@@ -54,7 +54,7 @@ class WelcomeScreen extends StatelessWidget {
                       'Enjoy a better, faster, and smarter\nride-sharing experience from \nthe moment you join.',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.poppins(
-                        fontSize: 15,
+                        fontSize: 16,
                         color: Colors.grey[600],
                       ),
                     ),

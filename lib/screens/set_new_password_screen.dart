@@ -60,10 +60,15 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
   AppBar _buildAppBar() {
     return AppBar(
       title: const Text(""),
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back),
+        onPressed: () {
+          Navigator.pop(context); // Retour simple à l'écran précédent
+        },
+      ),
       elevation: 0,
       backgroundColor: Colors.transparent,
       foregroundColor: _textColor,
-      automaticallyImplyLeading: false,
     );
   }
 
@@ -71,7 +76,11 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
     return Center(
       child: Text(
         "Create New Password",
-        style: GoogleFonts.poppins(fontSize: 24, fontWeight: FontWeight.w600),
+        style: GoogleFonts.poppins(
+          fontSize: 24,
+          fontWeight: FontWeight.w600,
+          color: _textColor,
+        ),
       ),
     );
   }
@@ -79,7 +88,12 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
   Widget _buildDescriptionText() {
     return Text(
       "Please set a strong password that is different from any passwords you have used before.",
-      style: GoogleFonts.poppins(fontSize: 15, color: _greyTextColor),
+      style: GoogleFonts.poppins(
+        fontSize: 15,
+        color: _greyTextColor,
+        height: 1.5,
+      ),
+      textAlign: TextAlign.left,
     );
   }
 
@@ -92,18 +106,19 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
         labelText: "New password",
         labelStyle: _hintTextStyle(),
         floatingLabelStyle: _floatingLabelStyle(),
-        prefixIcon: Icon(Icons.lock_outline, color: _primaryColor),
+        prefixIcon: Icon(Icons.lock_outline, color: _primaryColor, size: 20),
         suffixIcon: IconButton(
           icon: Icon(
             _obscureNewPassword ? Icons.visibility_off : Icons.visibility,
-            color: Colors.grey,
+            color: _hintTextColor,
+            size: 20,
           ),
           onPressed:
               () => setState(() => _obscureNewPassword = !_obscureNewPassword),
         ),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
           vertical: 16,
+          horizontal: 12,
         ),
         border: _inputBorder(),
         enabledBorder: _enabledBorder(),
@@ -127,11 +142,12 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
         labelText: "Confirm new password",
         labelStyle: _hintTextStyle(),
         floatingLabelStyle: _floatingLabelStyle(),
-        prefixIcon: Icon(Icons.lock_outline, color: _primaryColor),
+        prefixIcon: Icon(Icons.lock_outline, color: _primaryColor, size: 20),
         suffixIcon: IconButton(
           icon: Icon(
             _obscureConfirmPassword ? Icons.visibility_off : Icons.visibility,
-            color: Colors.grey,
+            color: _hintTextColor,
+            size: 20,
           ),
           onPressed:
               () => setState(
@@ -139,8 +155,8 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
               ),
         ),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
           vertical: 16,
+          horizontal: 12,
         ),
         border: _inputBorder(),
         enabledBorder: _enabledBorder(),
@@ -156,37 +172,38 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
   }
 
   Widget _buildUpdatePasswordButton() {
-  return SizedBox(
-    width: double.infinity,
-    child: ElevatedButton(
-      onPressed: () {
-        if (_formKey.currentState!.validate()) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => SuccessUpdatePasswordScreen(),
-            ),
-          );
-        }
-      },
-      style: ElevatedButton.styleFrom(
-        backgroundColor: _primaryColor,
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton(
+        onPressed: () {
+          if (_formKey.currentState!.validate()) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const SuccessUpdatePasswordScreen(),
+              ),
+            );
+          }
+        },
+        style: ElevatedButton.styleFrom(
+          backgroundColor: _primaryColor,
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+          elevation: 0,
+        ),
+        child: Text(
+          "Update Password",
+          style: GoogleFonts.poppins(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: Colors.white,
+          ),
         ),
       ),
-      child: Text(
-        "Update Password",
-        style: GoogleFonts.poppins(
-          fontSize: 15,
-          fontWeight: FontWeight.w600,
-          color: Colors.white,
-        ),
-      ),
-    ),
-  );
-}
+    );
+  }
 
   String? _validatePassword(String? value, String fieldName) {
     if (value == null || value.isEmpty) return "Please enter your new password";
@@ -206,29 +223,44 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
     return null;
   }
 
-  TextStyle _inputTextStyle() =>
-      GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w500);
+  TextStyle _inputTextStyle() => GoogleFonts.poppins(
+    fontSize: 15,
+    fontWeight: FontWeight.w500,
+    color: _textColor,
+  );
+
   TextStyle _hintTextStyle() =>
-      GoogleFonts.poppins(color: _hintTextColor, fontSize: 14);
-  TextStyle _floatingLabelStyle() =>
-      GoogleFonts.poppins(color: _primaryColor, fontWeight: FontWeight.w600);
+      GoogleFonts.poppins(color: _hintTextColor, fontSize: 15);
+
+  TextStyle _floatingLabelStyle() => GoogleFonts.poppins(
+    color: _primaryColor,
+    fontWeight: FontWeight.w600,
+    fontSize: 15,
+  );
+
   TextStyle _errorTextStyle() =>
       GoogleFonts.poppins(fontSize: 13, color: _errorColor);
 
-  OutlineInputBorder _inputBorder() =>
-      OutlineInputBorder(borderRadius: BorderRadius.circular(8));
+  OutlineInputBorder _inputBorder() => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(8),
+    borderSide: const BorderSide(color: _borderColor, width: 1.5),
+  );
+
   OutlineInputBorder _enabledBorder() => OutlineInputBorder(
     borderRadius: BorderRadius.circular(8),
     borderSide: const BorderSide(color: _borderColor, width: 1.5),
   );
+
   OutlineInputBorder _focusedBorder() => OutlineInputBorder(
     borderRadius: BorderRadius.circular(8),
     borderSide: const BorderSide(color: _primaryColor, width: 2),
   );
+
   OutlineInputBorder _errorBorder() => OutlineInputBorder(
     borderRadius: BorderRadius.circular(8),
     borderSide: const BorderSide(color: _errorColor, width: 1.5),
   );
+
   OutlineInputBorder _errorFocusedBorder() => OutlineInputBorder(
     borderRadius: BorderRadius.circular(8),
     borderSide: const BorderSide(color: _errorColor, width: 2),

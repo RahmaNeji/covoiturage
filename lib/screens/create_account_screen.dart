@@ -2,7 +2,6 @@ import 'package:covoiturage_mobile/screens/verification_code_screen.dart';
 import 'package:covoiturage_mobile/screens/sign_in_screen.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'welcome_screen.dart';
@@ -73,7 +72,10 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                   icon: Icons.lock_outline,
                   controller: _password1Controller,
                   obscureText: _obscurePassword1,
-                  toggleObscure: () => setState(() => _obscurePassword1 = !_obscurePassword1),
+                  toggleObscure:
+                      () => setState(
+                        () => _obscurePassword1 = !_obscurePassword1,
+                      ),
                 ),
                 const SizedBox(height: 15),
                 _buildStyledField(
@@ -81,7 +83,10 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                   icon: Icons.lock_outline,
                   controller: _password2Controller,
                   obscureText: _obscurePassword2,
-                  toggleObscure: () => setState(() => _obscurePassword2 = !_obscurePassword2),
+                  toggleObscure:
+                      () => setState(
+                        () => _obscurePassword2 = !_obscurePassword2,
+                      ),
                 ),
                 const SizedBox(height: 20),
                 _buildSignUpButton(),
@@ -123,7 +128,10 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
       child: SvgPicture.asset(
         'assets/logo_covoitX.svg',
         height: 80,
-        colorFilter: const ColorFilter.mode(_primaryLightColor, BlendMode.srcIn),
+        colorFilter: const ColorFilter.mode(
+          _primaryLightColor,
+          BlendMode.srcIn,
+        ),
       ),
     );
   }
@@ -142,10 +150,15 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
       text: TextSpan(
         style: GoogleFonts.poppins(fontSize: 16, color: _greyTextColor),
         children: [
-          const TextSpan(text: "Let's get started! Enter your phone number\nto create your "),
+          const TextSpan(
+            text: "Let's get started! Enter your phone number\nto create your ",
+          ),
           TextSpan(
             text: "CovoitX",
-            style: GoogleFonts.poppins(fontWeight: FontWeight.bold, color: Colors.grey[700]),
+            style: GoogleFonts.poppins(
+              fontWeight: FontWeight.bold,
+              color: Colors.grey[700],
+            ),
           ),
           const TextSpan(text: " account"),
         ],
@@ -194,8 +207,10 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                 prefixIcon: _buildPhonePrefixIcon(dividerColor, dividerWidth),
                 contentPadding: const EdgeInsets.symmetric(vertical: 16),
                 border: _inputBorder(),
-                enabledBorder: _isPhoneInvalid ? _errorBorder() : _enabledBorder(),
-                focusedBorder: _isPhoneInvalid ? _errorFocusedBorder() : _focusedBorder(),
+                enabledBorder:
+                    _isPhoneInvalid ? _errorBorder() : _enabledBorder(),
+                focusedBorder:
+                    _isPhoneInvalid ? _errorFocusedBorder() : _focusedBorder(),
                 errorStyle: const TextStyle(height: 0, fontSize: 0),
                 errorBorder: _errorBorder(),
                 focusedErrorBorder: _errorFocusedBorder(),
@@ -232,21 +247,16 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
             ),
           ),
           const SizedBox(width: 10),
-          SvgPicture.asset(
-            'assets/arrow_down.svg',
-            width: 20,
-            height: 20,
-          ),
+          SvgPicture.asset('assets/arrow_down.svg', width: 20, height: 20),
           const SizedBox(width: 8),
-          Container(
-            height: 35,
-            width: dividerWidth,
-            color: dividerColor,
-          ),
+          Container(height: 35, width: dividerWidth, color: dividerColor),
           const SizedBox(width: 8),
           Text(
             "+216",
-            style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600),
+            style: GoogleFonts.poppins(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(width: 8),
         ],
@@ -263,42 +273,48 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
     VoidCallback? toggleObscure,
   }) {
     return Focus(
-      child: Builder(builder: (context) {
-        Focus.of(context);
-        return TextFormField(
-          controller: controller,
-          obscureText: obscureText,
-          style: _inputTextStyle(),
-          decoration: InputDecoration(
-            labelText: label,
-            labelStyle: _hintTextStyle(),
-            floatingLabelStyle: _floatingLabelStyle(),
-            prefixIcon: Icon(icon, color: _primaryColor),
-            suffixIcon: toggleObscure != null
-                ? IconButton(
-                    icon: Icon(
-                      obscureText ? Icons.visibility_off : Icons.visibility,
-                      color: Colors.grey,
-                    ),
-                    onPressed: toggleObscure,
-                  )
-                : null,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-            border: _inputBorder(),
-            enabledBorder: _enabledBorder(),
-            focusedBorder: _focusedBorder(),
-            errorBorder: _errorBorder(),
-            focusedErrorBorder: _errorFocusedBorder(),
-            errorStyle: _errorTextStyle(),
-          ),
-          validator: (value) {
-            if (label.contains("Password") && label.contains("Confirm")) {
-              return _validatePassword(value, label);
-            }
-            return _validateTextField(value, label, isEmail);
-          },
-        );
-      }),
+      child: Builder(
+        builder: (context) {
+          Focus.of(context);
+          return TextFormField(
+            controller: controller,
+            obscureText: obscureText,
+            style: _inputTextStyle(),
+            decoration: InputDecoration(
+              labelText: label,
+              labelStyle: _hintTextStyle(),
+              floatingLabelStyle: _floatingLabelStyle(),
+              prefixIcon: Icon(icon, color: _primaryColor),
+              suffixIcon:
+                  toggleObscure != null
+                      ? IconButton(
+                        icon: Icon(
+                          obscureText ? Icons.visibility_off : Icons.visibility,
+                          color: Colors.grey,
+                        ),
+                        onPressed: toggleObscure,
+                      )
+                      : null,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 16,
+              ),
+              border: _inputBorder(),
+              enabledBorder: _enabledBorder(),
+              focusedBorder: _focusedBorder(),
+              errorBorder: _errorBorder(),
+              focusedErrorBorder: _errorFocusedBorder(),
+              errorStyle: _errorTextStyle(),
+            ),
+            validator: (value) {
+              if (label.contains("Password") && label.contains("Confirm")) {
+                return _validatePassword(value, label);
+              }
+              return _validateTextField(value, label, isEmail);
+            },
+          );
+        },
+      ),
     );
   }
 
@@ -309,16 +325,27 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
         onPressed: _handleSignUp,
         style: ElevatedButton.styleFrom(
           backgroundColor: _primaryColor,
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+          minimumSize: const Size.fromHeight(50),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+            side: BorderSide.none,
+          ),
+          elevation: 0,
         ),
         child: Text(
           "Sign Up",
-          style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white),
+          style: GoogleFonts.poppins(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: Colors.white,
+          ),
         ),
       ),
     );
   }
+
+  
 
   Widget _buildDividerWithText() {
     return Row(
@@ -333,20 +360,45 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
     );
   }
 
-  Widget _buildGoogleSignUpButton() {
+Widget _buildGoogleSignUpButton() {
     return SizedBox(
       width: double.infinity,
-      child: OutlinedButton.icon(
+      child: OutlinedButton(
         onPressed: () {},
-        icon: const FaIcon(FontAwesomeIcons.google, size: 20),
-        label: Text(
-          "Sign up with Gmail",
-          style: GoogleFonts.poppins(fontSize: 15, color: _textColor),
-        ),
         style: OutlinedButton.styleFrom(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          side: const BorderSide(color: Colors.grey),
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+          minimumSize: const Size.fromHeight(50),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+          side: const BorderSide(
+            color: Color(0xFFB8B8B8),
+            width: 1.5,
+          ),
+          backgroundColor: Colors.white,
+          foregroundColor: _textColor,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              width: 24,
+              height: 24,
+              child: CustomPaint(
+                painter: GoogleLogoPainter(size: 24, thickness: 5.0),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              "Sign in with Google",
+              style: GoogleFonts.poppins(
+                fontSize: 15,
+                color: _textColor,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -361,14 +413,20 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
           children: [
             TextSpan(
               text: "Sign In",
-              style: GoogleFonts.poppins(color: _primaryColor, fontWeight: FontWeight.w600),
-              recognizer: TapGestureRecognizer()
-                ..onTap = () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const SignInScreen()),
-                  );
-                },
+              style: GoogleFonts.poppins(
+                color: _primaryColor,
+                fontWeight: FontWeight.w600,
+              ),
+              recognizer:
+                  TapGestureRecognizer()
+                    ..onTap = () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const SignInScreen(),
+                        ),
+                      );
+                    },
             ),
           ],
         ),
@@ -376,32 +434,38 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
     );
   }
 
-  TextStyle _inputTextStyle() => GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w500);
-  TextStyle _hintTextStyle() => GoogleFonts.poppins(color: _hintTextColor, fontSize: 15);
-  TextStyle _floatingLabelStyle() => GoogleFonts.poppins(color: _primaryColor, fontWeight: FontWeight.w600);
-  TextStyle _errorTextStyle() => GoogleFonts.poppins(fontSize: 13, color: _errorColor);
+  TextStyle _inputTextStyle() =>
+      GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w500);
+  TextStyle _hintTextStyle() =>
+      GoogleFonts.poppins(color: _hintTextColor, fontSize: 15);
+  TextStyle _floatingLabelStyle() =>
+      GoogleFonts.poppins(color: _primaryColor, fontWeight: FontWeight.w600);
+  TextStyle _errorTextStyle() =>
+      GoogleFonts.poppins(fontSize: 13, color: _errorColor);
 
-  OutlineInputBorder _inputBorder() => OutlineInputBorder(borderRadius: BorderRadius.circular(8));
+  OutlineInputBorder _inputBorder() =>
+      OutlineInputBorder(borderRadius: BorderRadius.circular(8));
   OutlineInputBorder _enabledBorder() => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: _borderColor, width: 1.5),
-      );
+    borderRadius: BorderRadius.circular(8),
+    borderSide: const BorderSide(color: _borderColor, width: 1.5),
+  );
   OutlineInputBorder _focusedBorder() => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: _primaryColor, width: 2),
-      );
+    borderRadius: BorderRadius.circular(8),
+    borderSide: const BorderSide(color: _primaryColor, width: 2),
+  );
   OutlineInputBorder _errorBorder() => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: _errorColor, width: 1.5),
-      );
+    borderRadius: BorderRadius.circular(8),
+    borderSide: const BorderSide(color: _errorColor, width: 1.5),
+  );
   OutlineInputBorder _errorFocusedBorder() => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: _errorColor, width: 2),
-      );
+    borderRadius: BorderRadius.circular(8),
+    borderSide: const BorderSide(color: _errorColor, width: 2),
+  );
 
   String? _validateTextField(String? value, String label, bool isEmail) {
     if (value == null || value.isEmpty) return "$label is required";
-    if (isEmail && !RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w]{2,4}$').hasMatch(value)) {
+    if (isEmail &&
+        !RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w]{2,4}$').hasMatch(value)) {
       return "Enter a valid email";
     }
     return null;
@@ -424,16 +488,63 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
   void _handleSignUp() {
     final isValid = _formKey.currentState!.validate();
     setState(() {
-      _isPhoneInvalid = _phoneController.text.isEmpty || _phoneController.text.length < 8;
+      _isPhoneInvalid =
+          _phoneController.text.isEmpty || _phoneController.text.length < 8;
     });
 
     if (isValid && !_isPhoneInvalid) {
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (context) => const VerificationCodeScreen(
-          isFromSignIn: false,
-        )),
+        MaterialPageRoute(
+          builder:
+              (context) => const VerificationCodeScreen(isFromSignIn: false),
+        ),
       );
     }
+  }
+}
+
+class GoogleLogoPainter extends CustomPainter {
+  final double size;
+  final double thickness;
+
+  GoogleLogoPainter({required this.size, this.thickness = 5.0});
+
+  @override
+  bool shouldRepaint(_) => true;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final length = this.size;
+    final bounds = Offset.zero & Size.square(length);
+    final center = bounds.center;
+    final arcThickness = length / 4.5;
+    final paint =
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = arcThickness;
+
+    void drawArc(double startAngle, double sweepAngle, Color color) {
+      final paint0 = paint..color = color;
+      canvas.drawArc(bounds, startAngle, sweepAngle, false, paint0);
+    }
+
+    drawArc(3.5, 1.9, Colors.red);
+    drawArc(2.5, 1.0, Colors.amber);
+    drawArc(0.9, 1.6, Colors.green.shade600);
+    drawArc(-0.18, 1.1, Colors.blue.shade600);
+
+    canvas.drawRect(
+      Rect.fromLTRB(
+        center.dx,
+        center.dy - (arcThickness / 2),
+        bounds.centerRight.dx + (arcThickness / 2) - 4,
+        bounds.centerRight.dy + (arcThickness / 2),
+      ),
+      paint
+        ..color = Colors.blue.shade600
+        ..style = PaintingStyle.fill
+        ..strokeWidth = 0,
+    );
   }
 }

@@ -4,7 +4,6 @@ import 'package:covoiturage_mobile/screens/forgot_password_screen.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'welcome_screen.dart';
 
@@ -77,7 +76,7 @@ class _SignInScreenState extends State<SignInScreen> {
       leading: IconButton(
         icon: const Icon(Icons.arrow_back),
         onPressed: () {
-          Navigator.pushReplacement(
+          Navigator.push(
             context,
             MaterialPageRoute(builder: (context) => const WelcomeScreen()),
           );
@@ -94,7 +93,10 @@ class _SignInScreenState extends State<SignInScreen> {
       child: SvgPicture.asset(
         'assets/logo_covoitX.svg',
         height: 80,
-        colorFilter: const ColorFilter.mode(_primaryLightColor, BlendMode.srcIn),
+        colorFilter: const ColorFilter.mode(
+          _primaryLightColor,
+          BlendMode.srcIn,
+        ),
       ),
     );
   }
@@ -116,7 +118,10 @@ class _SignInScreenState extends State<SignInScreen> {
           const TextSpan(text: "Hi, Welcome back! Sign in to your "),
           TextSpan(
             text: "CovoitX",
-            style: GoogleFonts.poppins(fontWeight: FontWeight.bold, color: Colors.grey[700]),
+            style: GoogleFonts.poppins(
+              fontWeight: FontWeight.bold,
+              color: Colors.grey[700],
+            ),
           ),
           const TextSpan(text: " account to continue your journey."),
         ],
@@ -134,7 +139,10 @@ class _SignInScreenState extends State<SignInScreen> {
         labelStyle: _hintTextStyle(),
         floatingLabelStyle: _floatingLabelStyle(),
         prefixIcon: Icon(Icons.email_outlined, color: _primaryColor),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 16,
+        ),
         border: _inputBorder(),
         enabledBorder: _enabledBorder(),
         focusedBorder: _focusedBorder(),
@@ -163,7 +171,10 @@ class _SignInScreenState extends State<SignInScreen> {
           ),
           onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 16,
+        ),
         border: _inputBorder(),
         enabledBorder: _enabledBorder(),
         focusedBorder: _focusedBorder(),
@@ -200,9 +211,10 @@ class _SignInScreenState extends State<SignInScreen> {
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => const ForgotPasswordScreen(
-                isFromSignIn: true,
-              )),
+              MaterialPageRoute(
+                builder:
+                    (context) => const ForgotPasswordScreen(isFromSignIn: true),
+              ),
             );
           },
           child: Text(
@@ -226,14 +238,18 @@ class _SignInScreenState extends State<SignInScreen> {
           if (_formKey.currentState!.validate()) {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => const EnableLocationScreen()),
+              MaterialPageRoute(
+                builder: (context) => const EnableLocationScreen(),
+              ),
             );
           }
         },
         style: ElevatedButton.styleFrom(
           backgroundColor: _primaryColor,
           padding: const EdgeInsets.symmetric(vertical: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
         child: Text(
           "Sign In",
@@ -261,23 +277,43 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   Widget _buildGoogleSignInButton() {
-    return SizedBox(
-      width: double.infinity,
-      child: OutlinedButton.icon(
-        onPressed: () {},
-        icon: const FaIcon(FontAwesomeIcons.google, size: 20),
-        label: Text(
-          "Sign in with Gmail",
-          style: GoogleFonts.poppins(fontSize: 15, color: _textColor),
-        ),
-        style: OutlinedButton.styleFrom(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          side: const BorderSide(color: Colors.grey),
-        ),
+  return SizedBox(
+    width: double.infinity,
+    child: OutlinedButton(
+      onPressed: () {
+        // Implémentez la connexion Google ici
+      },
+      style: OutlinedButton.styleFrom(
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+        minimumSize: const Size.fromHeight(50),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        side: const BorderSide(color: Color(0xFFB8B8B8), width: 1.5),
+        backgroundColor: Colors.white,
+        foregroundColor: _textColor,
       ),
-    );
-  }
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          SizedBox(
+            width: 24,
+            height: 24,
+            child: CustomPaint(
+              painter: GoogleLogoPainter(size: 24),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            "Sign in with Google",
+            style: GoogleFonts.poppins(
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
 
   Widget _buildSignUpPrompt() {
     return Center(
@@ -290,14 +326,18 @@ class _SignInScreenState extends State<SignInScreen> {
               text: "Sign Up",
               style: GoogleFonts.poppins(
                 color: _primaryColor,
-                fontWeight: FontWeight.w600),
-              recognizer: TapGestureRecognizer()
-                ..onTap = () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const CreateAccountScreen()),
-                  );
-                },
+                fontWeight: FontWeight.w600,
+              ),
+              recognizer:
+                  TapGestureRecognizer()
+                    ..onTap = () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const CreateAccountScreen(),
+                        ),
+                      );
+                    },
             ),
           ],
         ),
@@ -319,26 +359,80 @@ class _SignInScreenState extends State<SignInScreen> {
     return null;
   }
 
-  TextStyle _inputTextStyle() => GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w500);
-  TextStyle _hintTextStyle() => GoogleFonts.poppins(color: _hintTextColor, fontSize: 15);
-  TextStyle _floatingLabelStyle() => GoogleFonts.poppins(color: _primaryColor, fontWeight: FontWeight.w600);
-  TextStyle _errorTextStyle() => GoogleFonts.poppins(fontSize: 13, color: _errorColor);
+  TextStyle _inputTextStyle() =>
+      GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w500);
+  TextStyle _hintTextStyle() =>
+      GoogleFonts.poppins(color: _hintTextColor, fontSize: 15);
+  TextStyle _floatingLabelStyle() =>
+      GoogleFonts.poppins(color: _primaryColor, fontWeight: FontWeight.w600);
+  TextStyle _errorTextStyle() =>
+      GoogleFonts.poppins(fontSize: 13, color: _errorColor);
 
-  OutlineInputBorder _inputBorder() => OutlineInputBorder(borderRadius: BorderRadius.circular(8));
+  OutlineInputBorder _inputBorder() =>
+      OutlineInputBorder(borderRadius: BorderRadius.circular(8));
   OutlineInputBorder _enabledBorder() => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: _borderColor, width: 1.5),
-      );
+    borderRadius: BorderRadius.circular(8),
+    borderSide: const BorderSide(color: _borderColor, width: 1.5),
+  );
   OutlineInputBorder _focusedBorder() => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: _primaryColor, width: 2),
-      );
+    borderRadius: BorderRadius.circular(8),
+    borderSide: const BorderSide(color: _primaryColor, width: 2),
+  );
   OutlineInputBorder _errorBorder() => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: _errorColor, width: 1.5),
-      );
+    borderRadius: BorderRadius.circular(8),
+    borderSide: const BorderSide(color: _errorColor, width: 1.5),
+  );
   OutlineInputBorder _errorFocusedBorder() => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: _errorColor, width: 2),
+    borderRadius: BorderRadius.circular(8),
+    borderSide: const BorderSide(color: _errorColor, width: 2),
+  );
+}
+
+class GoogleLogoPainter extends CustomPainter {
+  final double size;
+
+  const GoogleLogoPainter({required this.size});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final bounds = Offset.zero & Size.square(this.size);
+    final center = bounds.center;
+    final arcThickness = this.size / 4.5;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = arcThickness;
+
+    // Dessiner les arcs avec les couleurs officielles de Google
+    void drawArc(double startAngle, double sweepAngle, Color color) {
+      canvas.drawArc(
+        bounds,
+        startAngle,
+        sweepAngle,
+        false,
+        paint..color = color,
       );
+    }
+
+    drawArc(3.5, 1.9, const Color(0xFFEA4335)); // Rouge Google
+    drawArc(2.5, 1.0, const Color(0xFFFBBC05)); // Jaune Google
+    drawArc(0.9, 1.6, const Color(0xFF34A853)); // Vert Google
+    drawArc(-0.18, 1.1, const Color(0xFF4285F4)); // Bleu Google
+
+    // Dessiner le rectangle bleu (optimisé)
+    canvas.drawRect(
+      Rect.fromLTRB(
+        center.dx,
+        center.dy - (arcThickness / 2),
+        bounds.centerRight.dx + (arcThickness / 2) - 4,
+        bounds.centerRight.dy + (arcThickness / 2),
+      ),
+      paint
+        ..color = const Color(0xFF4285F4)
+        ..style = PaintingStyle.fill
+        ..strokeWidth = 0, // Supprime les bordures parasites
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

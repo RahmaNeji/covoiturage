@@ -1,75 +1,117 @@
 import 'package:covoiturage_mobile/screens/enable_location_screen.dart';
+import 'package:covoiturage_mobile/screens/sign_in_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-class SuccessUpdatePasswordScreen extends StatelessWidget {
+class SuccessUpdatePasswordScreen extends StatefulWidget {
   const SuccessUpdatePasswordScreen({super.key});
+
+  @override
+  State<SuccessUpdatePasswordScreen> createState() => _SuccessUpdatePasswordScreenState();
+}
+
+class _SuccessUpdatePasswordScreenState extends State<SuccessUpdatePasswordScreen>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    )..forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 400),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFF008955),
+              Color(0xFFE6F4EE),
+              Colors.white,
+            ],
+          ),
+        ),
+        child: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFFE6E6E6)),
+                  // ignore: deprecated_member_use
+                  color: Colors.white.withOpacity(0.95),
+                  borderRadius: BorderRadius.circular(24),
                   boxShadow: [
                     BoxShadow(
                       // ignore: deprecated_member_use
-                      color: Colors.black.withOpacity(0.03),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
+                      color: Colors.black.withOpacity(0.06),
+                      blurRadius: 20,
+                      offset: const Offset(0, 6),
                     ),
                   ],
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFE0F7EF),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.check_circle_outline,
-                        color: Color(0xFF008955),
-                        size: 50,
+                    // Icône animée
+                    ScaleTransition(
+                      scale: CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
+                      child: Container(
+                        padding: const EdgeInsets.all(20),
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color(0xFFE5F8F0),
+                        ),
+                        child: const Icon(
+                          Icons.lock_open_rounded,
+                          color: Color(0xFF008955),
+                          size: 80,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 30),
+
+                    // Titre
                     Text(
                       "Password Updated!",
                       textAlign: TextAlign.center,
                       style: GoogleFonts.poppins(
                         fontSize: 24,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w700,
                         color: const Color(0xFF008955),
+                        height: 1.3,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 16),
+
+                    // Description
                     Text(
-                      "Your password has been successfully updated. "
-                      "You can now log in with your new credentials.",
+                      "Your password has been successfully updated. You can now log in with your new credentials.",
                       textAlign: TextAlign.center,
                       style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        height: 1.6,
-                        color: Colors.grey[600],
+                        fontSize: 15,
+                        color: Colors.grey[700],
+                        height: 1.5,
                       ),
                     ),
                     const SizedBox(height: 32),
+
+                    // Bouton "Continue"
                     SizedBox(
                       width: double.infinity,
-                      height: 56,
                       child: ElevatedButton(
                         onPressed: () {
                           Navigator.pushAndRemoveUntil(
@@ -82,10 +124,13 @@ class SuccessUpdatePasswordScreen extends StatelessWidget {
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF008955),
-                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
                           ),
+                          elevation: 5,
+                          // ignore: deprecated_member_use
+                          shadowColor: const Color(0xFF008955).withOpacity(0.4),
                         ),
                         child: Text(
                           "Continue",
@@ -98,18 +143,20 @@ class SuccessUpdatePasswordScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 16),
+
+                    // Lien "Back to Home"
                     TextButton(
                       onPressed: () {
                         Navigator.pushAndRemoveUntil(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const EnableLocationScreen(),
+                            builder: (context) => const SignInScreen(),
                           ),
                           (route) => false,
                         );
                       },
                       child: Text(
-                        "Back to Home",
+                        "Back to Login",
                         style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
