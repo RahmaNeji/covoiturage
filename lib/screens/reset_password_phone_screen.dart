@@ -84,76 +84,77 @@ class _ResetPasswordPhoneScreenState extends State<ResetPasswordPhoneScreen> {
     );
   }
 
-  Widget _buildPhoneField() {
-    return Container(
-      decoration: BoxDecoration(
-        border: Border.all(color: _borderColor, width: 1.5),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        children: [
-          // Partie fixe +216
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-            decoration: BoxDecoration(
-              color: Colors.grey[100],
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(10),
-                bottomLeft: Radius.circular(10),
-              ),
-            ),
-            child: Text(
-              '+216',
-              style: GoogleFonts.poppins(
-                fontSize: 15,
-                fontWeight: FontWeight.w500,
-                color: Colors.black,
-              ),
+Widget _buildPhoneField() {
+  return Container(
+    height: 60, // Changé de 55 à 60 pour matcher email
+    width: 350, // Ajouté pour matcher email
+    decoration: BoxDecoration(
+      border: Border.all(color: _borderColor, width: 1.5),
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: Row(
+      children: [
+        // Partie fixe +216
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 20), // Ajusté vertical padding
+          decoration: BoxDecoration(
+            color: Colors.grey[100],
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(10),
+              bottomLeft: Radius.circular(10),
             ),
           ),
-          // Séparateur
-          Container(width: 1.5, height: 24, color: _borderColor),
-          // Champ de saisie
-          Expanded(
-            child: TextFormField(
-              controller: _phoneController,
-              keyboardType: TextInputType.phone,
-              style: GoogleFonts.poppins(
-                fontSize: 15,
-                fontWeight: FontWeight.w500,
-              ),
-              decoration: InputDecoration(
-                hintText: '56 21 1919',
-                hintStyle: GoogleFonts.poppins(
-                  color: _greyTextColor,
-                  fontSize: 14,
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 18,
-                ),
-                border: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                errorBorder: InputBorder.none,
-                disabledBorder: InputBorder.none,
-              ),
+          child: Text(
+            '+216',
+            style: GoogleFonts.poppins(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: Colors.black,
             ),
           ),
-          // Icône téléphone
-          const Padding(
-            padding: EdgeInsets.only(right: 16),
-            child: Icon(
-              Icons.phone_outlined,
-              color: _primaryLightColor,
-              size: 20,
+        ),
+        // Séparateur
+        Container(width: 1.5, height: 24, color: _borderColor), // Changé de 22 à 24
+        // Champ de saisie
+        Expanded(
+          child: TextFormField(
+            controller: _phoneController,
+            keyboardType: TextInputType.phone,
+            style: GoogleFonts.poppins(
+              fontSize: 15, // Changé de 14 à 15
+              fontWeight: FontWeight.w500,
+            ),
+            decoration: InputDecoration(
+              hintText: '56 21 1919',
+              hintStyle: GoogleFonts.poppins(
+                color: _greyTextColor,
+                fontSize: 13,
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 20, // Changé pour matcher email
+              ),
+              border: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              errorBorder: InputBorder.none,
+              disabledBorder: InputBorder.none,
             ),
           ),
-        ],
-      ),
-    );
-  }
-
+        ),
+        // Icône téléphone
+        const Padding(
+          padding: EdgeInsets.only(right: 14),
+          child: Icon(
+            Icons.phone_outlined,
+            color: _primaryLightColor,
+            size: 19,
+          ),
+        ),
+      ],
+    ),
+  );
+}
   Widget _buildRememberPasswordText() {
     return Center(
       child: GestureDetector(

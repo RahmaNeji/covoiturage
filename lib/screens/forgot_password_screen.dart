@@ -50,7 +50,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               optionKey: 'phone',
               icon: Icons.phone_outlined,
               label: "Phone Number",
-              subtitle: "+216  ** ** **",
+              subtitle: "+216  ** *** ***",
               onTap: _handlePhoneOptionTap,
             ),
           ],
@@ -108,7 +108,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           fontSize: 15,
           color: _greyTextColor,
         ),
-        textAlign: TextAlign.center,
+        textAlign: TextAlign.left,
       ),
     );
   }

@@ -74,9 +74,9 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
       backgroundColor: Colors.white,
       appBar: _buildAppBar(),
       body: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 10),
             _buildTitle(),
@@ -84,11 +84,11 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
             _buildDescriptionText(),
             const SizedBox(height: 30),
             _buildPinInput(defaultPinTheme),
-            const SizedBox(height: 30), // Augmenté l'espacement ici
+            const SizedBox(height: 30), // Espace après les cases de code
+            _buildResendCodeSection(), // Section "Didn't receive..." placée ici
+            const Spacer(), // Pousse le bouton Verify en bas
             _buildVerifyButton(),
-            const SizedBox(height: 20), // Espacement ajouté
-            _buildResendCodeText(),
-            const Spacer(),
+            const SizedBox(height: 40),
           ],
         ),
       ),
@@ -100,11 +100,7 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
       title: const Text(""),
       leading: IconButton(
         icon: const Icon(Icons.arrow_back, color: _textColor),
-        onPressed: () {
-          Navigator.pop(
-            context,
-          );
-        },
+        onPressed: () => Navigator.pop(context),
       ),
       elevation: 0,
       backgroundColor: Colors.transparent,
@@ -126,28 +122,36 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
       "We've sent you a 5-digit code. "
       "Please enter it below to complete your verification.",
       style: GoogleFonts.poppins(fontSize: 15, color: _greyTextColor),
+      textAlign: TextAlign.left,
     );
   }
 
   Widget _buildPinInput(PinTheme defaultPinTheme) {
-    return Pinput(
-      length: 5,
-      defaultPinTheme: defaultPinTheme,
-      focusedPinTheme: defaultPinTheme.copyWith(
-        decoration: defaultPinTheme.decoration!.copyWith(
-          border: Border.all(color: _primaryColor, width: 2),
+    return Center(
+      child: Pinput(
+        length: 5,
+        defaultPinTheme: defaultPinTheme.copyWith(
+          height: 55, // Réduit de 60 à 55 (-8%)
+          width: 55, // Réduit de 60 à 55 (-8%)
         ),
+        focusedPinTheme: defaultPinTheme.copyWith(
+          height: 55, // Même hauteur réduite
+          width: 55, // Même largeur réduite
+          decoration: defaultPinTheme.decoration!.copyWith(
+            border: Border.all(color: _primaryColor, width: 2.5),
+          ),
+        ),
+        separatorBuilder:
+            (index) => const SizedBox(width: 15), // Réduit de 15 à 13
+        onCompleted: (pin) {
+          debugPrint("Code entered: $pin");
+        },
       ),
-      separatorBuilder: (index) => const SizedBox(width: 15),
-      onCompleted: (pin) {
-        debugPrint("Code entered: $pin");
-      },
     );
   }
 
-  Widget _buildResendCodeText() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 16),
+  Widget _buildResendCodeSection() {
+    return Center(
       child: Column(
         children: [
           Text(
@@ -194,35 +198,37 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
   }
 
   Widget _buildVerifyButton() {
-  return SizedBox(
-    width: double.infinity,
-    child: ElevatedButton(
-      onPressed: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => widget.isFromSignIn 
-                ? SetNewPasswordScreen() 
-                : SuccessVerificationAccountScreen(),
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder:
+                  (context) =>
+                      widget.isFromSignIn
+                          ? SetNewPasswordScreen()
+                          : SuccessVerificationAccountScreen(),
+            ),
+          );
+        },
+        style: ElevatedButton.styleFrom(
+          backgroundColor: _primaryColor,
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
           ),
-        );
-      },
-      style: ElevatedButton.styleFrom(
-        backgroundColor: _primaryColor,
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Text(
+          "Verify Code",
+          style: GoogleFonts.poppins(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: Colors.white,
+          ),
         ),
       ),
-      child: Text(
-        "Verify Code",
-        style: GoogleFonts.poppins(
-          fontSize: 15,
-          fontWeight: FontWeight.w600,
-          color: Colors.white,
-        ),
-      ),
-    ),
-  );
-}
+    );
+  }
 }

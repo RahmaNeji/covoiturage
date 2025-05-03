@@ -13,17 +13,25 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   bool _obscureNewPassword = true;
   bool _obscureConfirmPassword = true;
+  bool _isNewPasswordInvalid = false;
+  bool _isConfirmPasswordInvalid = false;
 
   final TextEditingController _newPasswordController = TextEditingController();
-  final TextEditingController _confirmPasswordController =
-      TextEditingController();
+  final TextEditingController _confirmPasswordController = TextEditingController();
 
   static const _primaryColor = Color(0xFF008955);
+  static const _primaryLightColor = Color(0xFF008955);
   static const _borderColor = Color(0xFFB8B8B8);
-  static const _hintTextColor = Color(0xFFA0A0A0);
   static const _errorColor = Colors.red;
   static const _textColor = Colors.black87;
   static const _greyTextColor = Color(0xFF707070);
+
+  @override
+  void dispose() {
+    _newPasswordController.dispose();
+    _confirmPasswordController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,25 +40,25 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
       appBar: _buildAppBar(),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: SingleChildScrollView(
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 10),
-                _buildTitle(),
-                const SizedBox(height: 15),
-                _buildDescriptionText(),
-                const SizedBox(height: 30),
-                _buildNewPasswordField(),
-                const SizedBox(height: 15),
-                _buildConfirmPasswordField(),
-                const SizedBox(height: 30),
-                _buildUpdatePasswordButton(),
-                const SizedBox(height: 30),
-              ],
-            ),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 10),
+              _buildTitle(),
+              const SizedBox(height: 15),
+              _buildDescriptionText(),
+              const SizedBox(height: 30),
+              _buildNewPasswordField(),
+              if (_isNewPasswordInvalid) _buildErrorText(_validatePassword(_newPasswordController.text, "New password") ?? ''),
+              const SizedBox(height: 15),
+              _buildConfirmPasswordField(),
+              if (_isConfirmPasswordInvalid) _buildErrorText(_validateConfirmPassword(_confirmPasswordController.text) ?? ''),
+              const Spacer(),
+              _buildUpdatePasswordButton(),
+              const SizedBox(height: 40),
+            ],
           ),
         ),
       ),
@@ -62,9 +70,7 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
       title: const Text(""),
       leading: IconButton(
         icon: const Icon(Icons.arrow_back),
-        onPressed: () {
-          Navigator.pop(context); // Retour simple à l'écran précédent
-        },
+        onPressed: () => Navigator.pop(context),
       ),
       elevation: 0,
       backgroundColor: Colors.transparent,
@@ -87,87 +93,124 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
 
   Widget _buildDescriptionText() {
     return Text(
-      "Please set a strong password that is different from any passwords you have used before.",
-      style: GoogleFonts.poppins(
-        fontSize: 15,
-        color: _greyTextColor,
-        height: 1.5,
+      "Please set a strong password that you haven't used before, making sure it's different from your previous passwords.",
+      style: GoogleFonts.poppins(fontSize: 15, color: _greyTextColor),
+    );
+  }
+
+  Widget _buildPasswordField({
+    required TextEditingController controller,
+    required bool obscureText,
+    required String hintText,
+    required VoidCallback onToggleVisibility,
+    required bool isInvalid,
+    required ValueChanged<String> onChanged,
+  }) {
+    return Container(
+      height: 60,
+      width: 350,
+      decoration: BoxDecoration(
+        border: Border.all(
+          color: isInvalid ? _errorColor : _borderColor,
+          width: 1.5,
+        ),
+        borderRadius: BorderRadius.circular(10),
       ),
-      textAlign: TextAlign.left,
+      child: Row(
+        children: [
+          const Padding(
+            padding: EdgeInsets.only(left: 16),
+            child: Icon(
+              Icons.lock_outlined,
+              color: _primaryLightColor,
+              size: 20,
+            ),
+          ),
+          Expanded(
+            child: TextFormField(
+              controller: controller,
+              obscureText: obscureText,
+              onChanged: onChanged,
+              style: GoogleFonts.poppins(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+              ),
+              decoration: InputDecoration(
+                hintText: hintText,
+                hintStyle: GoogleFonts.poppins(
+                  color: _greyTextColor,
+                  fontSize: 14,
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  vertical: 20,
+                  horizontal: 16,
+                ),
+                border: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                errorBorder: InputBorder.none,
+                disabledBorder: InputBorder.none,
+              ),
+            ),
+          ),
+          Container(width: 1.5, height: 24, color: isInvalid ? _errorColor : _borderColor),
+          SizedBox(
+            width: 60,
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              icon: Icon(
+                obscureText ? Icons.visibility_off : Icons.visibility,
+                color: _greyTextColor,
+                size: 20,
+              ),
+              onPressed: onToggleVisibility,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildErrorText(String error) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 12, top: 4),
+      child: Text(
+        error,
+        style: GoogleFonts.poppins(
+          fontSize: 13,
+          color: _errorColor,
+        ),
+      ),
     );
   }
 
   Widget _buildNewPasswordField() {
-    return TextFormField(
+    return _buildPasswordField(
       controller: _newPasswordController,
       obscureText: _obscureNewPassword,
-      style: _inputTextStyle(),
-      decoration: InputDecoration(
-        labelText: "New password",
-        labelStyle: _hintTextStyle(),
-        floatingLabelStyle: _floatingLabelStyle(),
-        prefixIcon: Icon(Icons.lock_outline, color: _primaryColor, size: 20),
-        suffixIcon: IconButton(
-          icon: Icon(
-            _obscureNewPassword ? Icons.visibility_off : Icons.visibility,
-            color: _hintTextColor,
-            size: 20,
-          ),
-          onPressed:
-              () => setState(() => _obscureNewPassword = !_obscureNewPassword),
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          vertical: 16,
-          horizontal: 12,
-        ),
-        border: _inputBorder(),
-        enabledBorder: _enabledBorder(),
-        focusedBorder: _focusedBorder(),
-        errorBorder: _errorBorder(),
-        focusedErrorBorder: _errorFocusedBorder(),
-        errorStyle: _errorTextStyle(),
-        hintText: "Enter at least 6 characters",
-        hintStyle: _hintTextStyle(),
-      ),
-      validator: (value) => _validatePassword(value, "New password"),
+      hintText: 'Enter new password',
+      onToggleVisibility: () => setState(() => _obscureNewPassword = !_obscureNewPassword),
+      isInvalid: _isNewPasswordInvalid,
+      onChanged: (value) {
+        setState(() {
+          _isNewPasswordInvalid = _validatePassword(value, "New password") != null;
+        });
+      },
     );
   }
 
   Widget _buildConfirmPasswordField() {
-    return TextFormField(
+    return _buildPasswordField(
       controller: _confirmPasswordController,
       obscureText: _obscureConfirmPassword,
-      style: _inputTextStyle(),
-      decoration: InputDecoration(
-        labelText: "Confirm new password",
-        labelStyle: _hintTextStyle(),
-        floatingLabelStyle: _floatingLabelStyle(),
-        prefixIcon: Icon(Icons.lock_outline, color: _primaryColor, size: 20),
-        suffixIcon: IconButton(
-          icon: Icon(
-            _obscureConfirmPassword ? Icons.visibility_off : Icons.visibility,
-            color: _hintTextColor,
-            size: 20,
-          ),
-          onPressed:
-              () => setState(
-                () => _obscureConfirmPassword = !_obscureConfirmPassword,
-              ),
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          vertical: 16,
-          horizontal: 12,
-        ),
-        border: _inputBorder(),
-        enabledBorder: _enabledBorder(),
-        focusedBorder: _focusedBorder(),
-        errorBorder: _errorBorder(),
-        focusedErrorBorder: _errorFocusedBorder(),
-        errorStyle: _errorTextStyle(),
-        hintText: "Re-enter your new password",
-        hintStyle: _hintTextStyle(),
-      ),
-      validator: (value) => _validateConfirmPassword(value),
+      hintText: 'Confirm new password',
+      onToggleVisibility: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
+      isInvalid: _isConfirmPasswordInvalid,
+      onChanged: (value) {
+        setState(() {
+          _isConfirmPasswordInvalid = _validateConfirmPassword(value) != null;
+        });
+      },
     );
   }
 
@@ -176,7 +219,12 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
       width: double.infinity,
       child: ElevatedButton(
         onPressed: () {
-          if (_formKey.currentState!.validate()) {
+          setState(() {
+            _isNewPasswordInvalid = _validatePassword(_newPasswordController.text, "New password") != null;
+            _isConfirmPasswordInvalid = _validateConfirmPassword(_confirmPasswordController.text) != null;
+          });
+
+          if (!_isNewPasswordInvalid && !_isConfirmPasswordInvalid) {
             Navigator.push(
               context,
               MaterialPageRoute(
@@ -222,47 +270,4 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
     }
     return null;
   }
-
-  TextStyle _inputTextStyle() => GoogleFonts.poppins(
-    fontSize: 15,
-    fontWeight: FontWeight.w500,
-    color: _textColor,
-  );
-
-  TextStyle _hintTextStyle() =>
-      GoogleFonts.poppins(color: _hintTextColor, fontSize: 15);
-
-  TextStyle _floatingLabelStyle() => GoogleFonts.poppins(
-    color: _primaryColor,
-    fontWeight: FontWeight.w600,
-    fontSize: 15,
-  );
-
-  TextStyle _errorTextStyle() =>
-      GoogleFonts.poppins(fontSize: 13, color: _errorColor);
-
-  OutlineInputBorder _inputBorder() => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(8),
-    borderSide: const BorderSide(color: _borderColor, width: 1.5),
-  );
-
-  OutlineInputBorder _enabledBorder() => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(8),
-    borderSide: const BorderSide(color: _borderColor, width: 1.5),
-  );
-
-  OutlineInputBorder _focusedBorder() => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(8),
-    borderSide: const BorderSide(color: _primaryColor, width: 2),
-  );
-
-  OutlineInputBorder _errorBorder() => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(8),
-    borderSide: const BorderSide(color: _errorColor, width: 1.5),
-  );
-
-  OutlineInputBorder _errorFocusedBorder() => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(8),
-    borderSide: const BorderSide(color: _errorColor, width: 2),
-  );
 }
