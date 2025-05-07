@@ -78,24 +78,24 @@ class _SuccessUpdatePasswordScreenState extends State<SuccessUpdatePasswordScree
                         child: const Icon(
                           Icons.lock_open_rounded,
                           color: Color(0xFF008955),
-                          size: 80,
+                          size: 50,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 30),
+                    const SizedBox(height: 20),
 
                     // Titre
                     Text(
                       "Password Updated!",
                       textAlign: TextAlign.center,
                       style: GoogleFonts.poppins(
-                        fontSize: 24,
+                        fontSize: 22,
                         fontWeight: FontWeight.w700,
                         color: const Color(0xFF008955),
                         height: 1.3,
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 10),
 
                     // Description
                     Text(
@@ -107,19 +107,18 @@ class _SuccessUpdatePasswordScreenState extends State<SuccessUpdatePasswordScree
                         height: 1.5,
                       ),
                     ),
-                    const SizedBox(height: 32),
+                    const SizedBox(height: 20),
 
                     // Bouton "Continue"
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
                         onPressed: () {
-                          Navigator.pushAndRemoveUntil(
+                          Navigator.push(
                             context,
                             MaterialPageRoute(
                               builder: (context) => const EnableLocationScreen(),
                             ),
-                            (route) => false,
                           );
                         },
                         style: ElevatedButton.styleFrom(
@@ -142,17 +141,16 @@ class _SuccessUpdatePasswordScreenState extends State<SuccessUpdatePasswordScree
                         ),
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 10),
 
                     // Lien "Back to Home"
                     TextButton(
                       onPressed: () {
-                        Navigator.pushAndRemoveUntil(
+                        Navigator.push(
                           context,
                           MaterialPageRoute(
                             builder: (context) => const SignInScreen(),
                           ),
-                          (route) => false,
                         );
                       },
                       child: Text(

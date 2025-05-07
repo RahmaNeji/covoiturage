@@ -42,6 +42,15 @@ dependencies:
   another_flutter_splash_screen: ^1.2.1
   badges: ^3.1.2
   material_design_icons_flutter: ^7.0.7296
+  google_maps_flutter: ^2.12.1
+  socket_io_client: ^3.1.2
+  location: ^8.0.0
+  flutter_polyline_points: ^2.1.0
+  sliding_up_panel: ^2.0.0+1
+  flutter_advanced_switch: ^3.1.0
+  intl: ^0.20.2
+  liquid_progress_indicator_v2: ^0.5.0
+  flutter_rating_bar: ^4.0.1
 
 dev_dependencies:
   flutter_test:

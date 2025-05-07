@@ -18,7 +18,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(milliseconds: 5000), _navigateToNext);
+    Future.delayed(const Duration(milliseconds: 7000), _navigateToNext);
   }
 
   void _navigateToNext() {

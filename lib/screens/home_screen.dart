@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+import 'package:badges/badges.dart' as badges;
+import 'package:flutter_advanced_switch/flutter_advanced_switch.dart';
+import 'package:intl/intl.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -10,334 +12,386 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen>
+    with SingleTickerProviderStateMixin {
   int _currentIndex = 0;
-  final PageController _pageController = PageController();
-  final TextEditingController _searchController = TextEditingController();
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  late TabController _tabController;
+  final _searchController = TextEditingController();
+  final _departureController = TextEditingController();
+  final _destinationController = TextEditingController();
+  final _dateController = TextEditingController();
+  final _timeController = TextEditingController();
+  final _carModelController = TextEditingController();
+  final _seatsController = TextEditingController();
+  final _priceController = TextEditingController();
+  final _acController = ValueNotifier<bool>(true);
+  final _smokingController = ValueNotifier<bool>(false);
+  final _animalsController = ValueNotifier<bool>(false);
+  final _luggageController = ValueNotifier<bool>(true);
 
   // Couleurs de l'application
-  static const _primaryColor = Color(0xFF3A7DDB);
-  static const _secondaryColor = Color(0xFF6C63FF);
-  static const _backgroundColor = Color(0xFFF8F9FA);
+  static const _primaryColor = Color(0xFF008955);
+  static const _primaryLightColor = Color(0xFF1ADE31);
+  static const _secondaryColor = Color(0xFFFFA726);
+  static const _textColor = Color(0xFF2E3E5C);
+  static const _greyTextColor = Color(0xFF9FA5C0);
+  static const _backgroundColor = Color(0xFFF5F5F5);
   static const _cardColor = Colors.white;
-  static const _textColor = Color(0xFF212529);
-  static const _greyTextColor = Color(0xFF6C757D);
-  static const _borderColor = Color(0xFFE9ECEF);
-  static const _successColor = Color(0xFF28A745);
-  static const _warningColor = Color(0xFFFFC107);
-  static const _dangerColor = Color(0xFFDC3545);
+  static const _errorColor = Color(0xFFFF5842);
+  static const _successColor = Color(0xFF4CAF50);
 
-  // Données simulées
-  final List<Map<String, dynamic>> _featuredRides = [
-    {
-      'from': 'Tunis',
-      'to': 'Sousse',
-      'price': '15 TND',
-      'time': '1h 30m',
-      'seats': '3/4',
-      'rating': '4.8',
-      'isPopular': true,
-      'departureTime': '15:30',
-      'driver': {
-        'name': 'Ahmed M.',
-        'car': 'Toyota Corolla 2018',
-        'rating': '4.9',
-        'trips': '124',
-      },
-    },
-    {
-      'from': 'Tunis',
-      'to': 'Hammamet',
-      'price': '10 TND',
-      'time': '45m',
-      'seats': '2/4',
-      'rating': '4.5',
-      'isPopular': false,
-      'departureTime': '09:00',
-      'driver': {
-        'name': 'Samia K.',
-        'car': 'Renault Clio 2020',
-        'rating': '4.7',
-        'trips': '87',
-      },
-    },
-    {
-      'from': 'Tunis',
-      'to': 'Bizerte',
-      'price': '12 TND',
-      'time': '1h',
-      'seats': '1/4',
-      'rating': '4.7',
-      'isPopular': true,
-      'departureTime': '18:00',
-      'driver': {
-        'name': 'Mohamed S.',
-        'car': 'Peugeot 208',
-        'rating': '4.8',
-        'trips': '156',
-      },
-    },
-  ];
-
-  final List<Map<String, dynamic>> _nearbyDrivers = [
-    {
-      'name': 'Ahmed M.',
-      'car': 'Toyota Corolla',
-      'distance': '1.2 km',
-      'rating': '4.9',
-      'isOnline': true,
-      'eta': '5 min',
-    },
-    {
-      'name': 'Samia K.',
-      'car': 'Renault Clio',
-      'distance': '0.8 km',
-      'rating': '4.7',
-      'isOnline': true,
-      'eta': '3 min',
-    },
-    {
-      'name': 'Mohamed S.',
-      'car': 'Peugeot 208',
-      'distance': '2.1 km',
-      'rating': '4.8',
-      'isOnline': false,
-      'eta': '8 min',
-    },
-  ];
-
-  final List<Map<String, dynamic>> _rides = [
-    {
-      'from': 'Tunis',
-      'to': 'Sousse',
-      'date': 'Today, 15:30',
-      'price': '15 TND',
-      'status': 'Confirmed',
-      'statusColor': _primaryColor,
-      'driver': 'Ahmed M.',
-      'car': 'Toyota Corolla',
-      'passengers': ['Emma', 'Lucas', 'Sophia'],
-    },
-    {
-      'from': 'Tunis',
-      'to': 'Hammamet',
-      'date': 'Tomorrow, 09:00',
-      'price': '10 TND',
-      'status': 'Pending',
-      'statusColor': _warningColor,
-      'driver': 'Samia K.',
-      'car': 'Renault Clio',
-      'passengers': ['Olivia', 'Noah'],
-    },
-    {
-      'from': 'Tunis',
-      'to': 'Bizerte',
-      'date': 'Yesterday, 18:00',
-      'price': '12 TND',
-      'status': 'Completed',
-      'statusColor': _successColor,
-      'driver': 'Mohamed S.',
-      'car': 'Peugeot 208',
-      'passengers': ['Liam'],
-    },
-  ];
-
-  final List<Map<String, dynamic>> _messages = [
-    {
-      'name': 'Ahmed M.',
-      'message': 'I will be there in 5 minutes',
-      'time': '10:30 AM',
-      'unread': true,
-      'isOnline': true,
-      'avatar': 'A',
-      'ride': 'Tunis to Sousse',
-    },
-    {
-      'name': 'Samia K.',
-      'message': 'Thanks for the ride!',
-      'time': 'Yesterday',
-      'unread': false,
-      'isOnline': false,
-      'avatar': 'S',
-      'ride': 'Tunis to Hammamet',
-    },
-    {
-      'name': 'Mohamed S.',
-      'message': 'Where should we meet?',
-      'time': '2 days ago',
-      'unread': false,
-      'isOnline': true,
-      'avatar': 'M',
-      'ride': 'Tunis to Bizerte',
-    },
+  // Liste des écrans
+  late final List<Widget> _screens = [
+    _buildHomeScreen(), // Nouvel écran Home
+    _buildSearchRideScreen(),
+    _buildMyRidesScreen(),
+    _buildMessagesScreen(),
+    _buildProfileScreen(),
   ];
 
   @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 3, vsync: this);
+    _dateController.text = DateFormat('dd/MM/yyyy').format(DateTime.now());
+    _timeController.text = DateFormat('HH:mm').format(DateTime.now());
+  }
+
+  @override
   void dispose() {
-    _pageController.dispose();
+    _tabController.dispose();
     _searchController.dispose();
+    _departureController.dispose();
+    _destinationController.dispose();
+    _dateController.dispose();
+    _timeController.dispose();
+    _carModelController.dispose();
+    _seatsController.dispose();
+    _priceController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: _scaffoldKey,
       backgroundColor: _backgroundColor,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // AppBar avec dégradé
-            _buildModernAppBar(),
-            // Contenu principal
-            Expanded(
-              child: PageView(
-                controller: _pageController,
-                onPageChanged: (index) {
-                  setState(() => _currentIndex = index);
-                },
-                children: [
-                  _buildHomeTab(),
-                  _buildRidesTab(),
-                  _buildMessagesTab(),
-                  _buildProfileTab(),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-      // Navigation flottante
-      bottomNavigationBar: _buildFloatingNavBar(),
+      appBar: _currentIndex != 3 ? _buildAppBar() : null,
+      drawer: _buildDrawer(),
+      body: _screens[_currentIndex],
+      bottomNavigationBar: _buildBottomNavigationBar(),
+      floatingActionButton:
+          _currentIndex == 1 ||
+                  _currentIndex ==
+                      2 // Modifié pour correspondre aux nouveaux index
+              ? _buildFloatingActionButton()
+              : null,
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
     );
   }
 
-  // Construction de l'AppBar moderne avec dégradé
-  Widget _buildModernAppBar() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [_primaryColor, _secondaryColor],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+  PreferredSizeWidget _buildAppBar() {
+    List<String> titles = [
+      "Accueil", // Nouveau titre
+      "Rechercher un trajet",
+      "Mes réservations",
+      "Messages",
+      "Mon profil",
+    ];
+
+    return AppBar(
+      title: Text(
+        titles[_currentIndex],
+        style: GoogleFonts.poppins(
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+          color: _textColor,
         ),
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(20),
-          bottomRight: Radius.circular(20),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+      ),
+      leading: IconButton(
+        icon: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: _primaryColor.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(10),
           ),
+          child: const Icon(Icons.menu, color: _primaryColor),
+        ),
+        onPressed: () => _scaffoldKey.currentState?.openDrawer(),
+      ),
+      actions: [
+        if (_currentIndex == 0 || _currentIndex == 2)
+          IconButton(
+            icon: badges.Badge(
+              badgeStyle: const badges.BadgeStyle(
+                badgeColor: _errorColor,
+                padding: EdgeInsets.all(5),
+              ),
+              badgeContent: const Text(
+                '3',
+                style: TextStyle(color: Colors.white, fontSize: 10),
+              ),
+              position: badges.BadgePosition.topEnd(top: -5, end: -5),
+              child: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: _primaryColor.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.notifications_outlined,
+                  color: _primaryColor,
+                ),
+              ),
+            ),
+            onPressed: () => _showNotifications(),
+          ),
+        const SizedBox(width: 10),
+      ],
+      elevation: 0,
+      backgroundColor: _cardColor,
+      bottom: _currentIndex == 1 ? _buildTabBar() : null,
+    );
+  }
+
+  PreferredSizeWidget _buildTabBar() {
+    return TabBar(
+      controller: _tabController,
+      labelColor: _primaryColor,
+      unselectedLabelColor: _greyTextColor,
+      indicatorColor: _primaryColor,
+      indicatorWeight: 3,
+      labelStyle: GoogleFonts.poppins(fontWeight: FontWeight.w500),
+      tabs: const [
+        Tab(text: "À venir"),
+        Tab(text: "Passés"),
+        Tab(text: "Annulés"),
+      ],
+    );
+  }
+
+  Widget _buildDrawer() {
+    return Drawer(
+      width: MediaQuery.of(context).size.width * 0.8,
+      child: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          _buildDrawerHeader(),
+          _buildDrawerItem(
+            icon: Icons.person_outline,
+            title: "Mon profil",
+            onTap: () {
+              Navigator.pop(context);
+              setState(() => _currentIndex = 3);
+            },
+          ),
+          _buildDrawerItem(
+            icon: Icons.history,
+            title: "Historique",
+            onTap: () {
+              Navigator.pop(context);
+              setState(() => _currentIndex = 1);
+              _tabController.animateTo(1);
+            },
+          ),
+          _buildDrawerItem(
+            icon: Icons.credit_card,
+            title: "Moyens de paiement",
+            onTap: () => _navigateToPayments(),
+          ),
+          _buildDrawerItem(
+            icon: Icons.star_outline,
+            title: "Évaluations",
+            badge: "4.8",
+            onTap: () => _navigateToRatings(),
+          ),
+          _buildDrawerItem(
+            icon: Icons.local_offer_outlined,
+            title: "Promotions",
+            onTap: () => _navigateToPromotions(),
+          ),
+          _buildDrawerItem(
+            icon: Icons.help_outline,
+            title: "Aide & FAQ",
+            onTap: () => _navigateToHelp(),
+          ),
+          _buildDrawerItem(
+            icon: Icons.settings_outlined,
+            title: "Paramètres",
+            onTap: () => _navigateToSettings(),
+          ),
+          const Divider(indent: 20, endIndent: 20),
+          _buildDrawerItem(
+            icon: Icons.logout,
+            title: "Déconnexion",
+            onTap: () => _logout(),
+            color: _errorColor,
+          ),
+          const SizedBox(height: 20),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Text(
+              "Version 1.0.0",
+              style: GoogleFonts.poppins(fontSize: 12, color: _greyTextColor),
+            ),
+          ),
+          const SizedBox(height: 20),
         ],
       ),
+    );
+  }
+
+  Widget _buildDrawerHeader() {
+    return DrawerHeader(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [_primaryColor, _primaryLightColor],
+        ),
+      ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              // Logo avec couleur blanche
-              SvgPicture.asset(
-                'assets/logo_covoitX.svg',
-                height: 30,
-                colorFilter: const ColorFilter.mode(
-                  Colors.white,
-                  BlendMode.srcIn,
+              Container(
+                width: 60,
+                height: 60,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2),
+                  image: const DecorationImage(
+                    image: NetworkImage(
+                      'https://randomuser.me/api/portraits/men/32.jpg',
+                    ),
+                    fit: BoxFit.cover,
+                  ),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 15),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Current Location',
+                    "Mohamed Ali",
                     style: GoogleFonts.poppins(
-                      fontSize: 12,
-                      color: Colors.white.withOpacity(0.8),
-                    ),
-                  ),
-                  Text(
-                    'Tunis, Tunisia',
-                    style: GoogleFonts.poppins(
-                      fontSize: 14,
+                      fontSize: 16,
                       fontWeight: FontWeight.w600,
                       color: Colors.white,
                     ),
                   ),
-                ],
-              ),
-              const Spacer(),
-              // Icône de notification avec badge
-              Stack(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.notifications_none, 
-                        size: 28, color: Colors.white),
-                    onPressed: () {
-                      _showNotificationPanel();
-                    },
-                  ),
-                  Positioned(
-                    right: 12,
-                    top: 12,
-                    child: Container(
-                      width: 8,
-                      height: 8,
-                      decoration: const BoxDecoration(
-                        color: Colors.red,
-                        shape: BoxShape.circle,
-                      ),
+                  const SizedBox(height: 5),
+                  Text(
+                    "Vérifié ✓",
+                    style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      color: Colors.white.withOpacity(0.9),
                     ),
                   ),
                 ],
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          // Barre de recherche
-          _buildSearchField(),
+          const SizedBox(height: 15),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.star, color: Colors.amber, size: 16),
+                const SizedBox(width: 5),
+                Text(
+                  "4.8 (56 avis)",
+                  style: GoogleFonts.poppins(fontSize: 12, color: Colors.white),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
 
-  // Barre de recherche avec filtres
-  Widget _buildSearchField() {
-    return GestureDetector(
-      onTap: () {
-        _showSearchModal(context);
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+  Widget _buildDrawerItem({
+    required IconData icon,
+    required String title,
+    VoidCallback? onTap,
+    String? badge,
+    Color? color,
+  }) {
+    return ListTile(
+      leading: Container(
+        padding: const EdgeInsets.all(6),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.1),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          color: (color ?? _primaryColor).withOpacity(0.1),
+          borderRadius: BorderRadius.circular(8),
         ),
+        child: Icon(icon, color: color ?? _primaryColor, size: 22),
+      ),
+      title: Text(
+        title,
+        style: GoogleFonts.poppins(
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          color: color ?? _textColor,
+        ),
+      ),
+      trailing:
+          badge != null
+              ? Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: _primaryColor.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  badge,
+                  style: GoogleFonts.poppins(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: _primaryColor,
+                  ),
+                ),
+              )
+              : null,
+      onTap: onTap,
+    );
+  }
+
+  Widget _buildBottomNavigationBar() {
+    return BottomAppBar(
+      shape: const CircularNotchedRectangle(),
+      notchMargin: 8,
+      child: Container(
+        height: 60,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            const Icon(Icons.search, color: _greyTextColor),
-            const SizedBox(width: 8),
-            Text(
-              'Where do you want to go?',
-              style: GoogleFonts.poppins(
-                color: _greyTextColor,
-                fontSize: 14,
-              ),
+            _buildBottomNavItem(icon: Icons.home, label: "Accueil", index: 0),
+            _buildBottomNavItem(
+              icon: Icons.search,
+              label: "Recherche",
+              index: 1,
             ),
-            const Spacer(),
-            IconButton(
-              icon: const Icon(Icons.tune, color: _primaryColor),
-              onPressed: () {
-                _showFilterModal(context);
-              },
+            const SizedBox(width: 40), // Espace pour le FAB
+            _buildBottomNavItem(
+              icon: Icons.message_outlined,
+              label: "Messages",
+              index:
+                  3, // Index changé à 3 car nous avons ajouté un nouvel écran
+              badge: true,
+            ),
+            _buildBottomNavItem(
+              icon: Icons.person_outline,
+              label: "Profil",
+              index: 4, // Index changé à 4
             ),
           ],
         ),
@@ -345,112 +399,92 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // Onglet Accueil
-  Widget _buildHomeTab() {
-    return SingleChildScrollView(
-      physics: const BouncingScrollPhysics(),
-      child: Column(
-        children: [
-          const SizedBox(height: 16),
-          // Actions rapides
-          _buildQuickActions(),
-          const SizedBox(height: 24),
-          // Trajets en vedette
-          _buildFeaturedRides(),
-          const SizedBox(height: 16),
-          // Conducteurs à proximité
-          _buildNearbyDrivers(),
-          const SizedBox(height: 16),
-          // Promotions spéciales
-          _buildPromotions(),
-          const SizedBox(height: 32),
-        ],
-      ),
-    );
-  }
-
-  // Actions rapides (Conduire, Passager, Planifier, Favoris)
-  Widget _buildQuickActions() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          _buildActionButton(
-            icon: MdiIcons.carOutline,
-            label: 'Drive',
-            color: _primaryColor,
-            onTap: () {
-              _showCreateRideModal(context);
-            },
-          ),
-          _buildActionButton(
-            icon: MdiIcons.carMultiple,
-            label: 'Ride',
-            color: _secondaryColor,
-            onTap: () {
-              _showFindRideModal(context);
-            },
-          ),
-          _buildActionButton(
-            icon: Icons.schedule,
-            label: 'Schedule',
-            color: Colors.orange,
-            onTap: () {
-              _showScheduleModal(context);
-            },
-          ),
-          _buildActionButton(
-            icon: Icons.star_outline,
-            label: 'Favorites',
-            color: Colors.purple,
-            onTap: () {
-              Navigator.pushNamed(context, '/favorites');
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  // Bouton d'action
-  Widget _buildActionButton({
+  Widget _buildBottomNavItem({
     required IconData icon,
     required String label,
-    required Color color,
-    required VoidCallback onTap,
+    required int index,
+    bool badge = false,
   }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Column(
+    return IconButton(
+      icon: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Icon(icon, size: 28, color: color),
-          ),
-          const SizedBox(height: 8),
+          badge
+              ? badges.Badge(
+                badgeStyle: const badges.BadgeStyle(
+                  badgeColor: _errorColor,
+                  padding: EdgeInsets.all(5),
+                ),
+                badgeContent: const Text(
+                  '3',
+                  style: TextStyle(color: Colors.white, fontSize: 10),
+                ),
+                position: badges.BadgePosition.topEnd(top: -5, end: -12),
+                child: Icon(
+                  icon,
+                  color:
+                      _currentIndex == index ? _primaryColor : _greyTextColor,
+                ),
+              )
+              : Icon(
+                icon,
+                color: _currentIndex == index ? _primaryColor : _greyTextColor,
+              ),
+          const SizedBox(height: 4),
           Text(
             label,
             style: GoogleFonts.poppins(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
+              fontSize: 10,
+              color: _currentIndex == index ? _primaryColor : _greyTextColor,
             ),
           ),
+        ],
+      ),
+      onPressed: () => setState(() => _currentIndex = index),
+    );
+  }
+
+  Widget _buildFloatingActionButton() {
+    return FloatingActionButton(
+      backgroundColor: _primaryColor,
+      onPressed: () => _offerRide(),
+      child: const Icon(Icons.add, color: Colors.white, size: 28),
+    );
+  }
+
+  // Écrans de l'application
+  // Écrans de l'application
+  Widget _buildHomeScreen() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildWelcomeSection(),
+          const SizedBox(height: 24),
+          _buildStatisticsSection(),
+          const SizedBox(height: 24),
+          _buildUpcomingRidesSection(),
+          const SizedBox(height: 24),
+          _buildPopularDriversSection(),
+          const SizedBox(height: 24),
+          _buildPromotionsSection(),
         ],
       ),
     );
   }
 
-  // Trajets en vedette
-  Widget _buildFeaturedRides() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+  Widget _buildWelcomeSection() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [_primaryColor, _primaryLightColor],
+        ),
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -458,204 +492,385 @@ class _HomeScreenState extends State<HomeScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Featured Rides',
+                "Bonjour, Mohamed",
                 style: GoogleFonts.poppins(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
-                  color: _textColor,
+                  color: Colors.white,
                 ),
               ),
-              TextButton(
-                onPressed: () {
-                  Navigator.pushNamed(context, '/all-rides');
-                },
-                child: Text(
-                  'See all',
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    color: _primaryColor,
-                    fontWeight: FontWeight.w500,
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2),
+                  image: const DecorationImage(
+                    image: NetworkImage(
+                      'https://randomuser.me/api/portraits/men/32.jpg',
+                    ),
+                    fit: BoxFit.cover,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 220,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemCount: _featuredRides.length,
-              itemBuilder: (context, index) {
-                final ride = _featuredRides[index];
-                return Padding(
-                  padding: EdgeInsets.only(right: index == _featuredRides.length - 1 ? 0 : 12),
-                  child: _buildFeaturedRideCard(
-                    from: ride['from'],
-                    to: ride['to'],
-                    price: ride['price'],
-                    time: ride['time'],
-                    seats: ride['seats'],
-                    rating: ride['rating'],
-                    isPopular: ride['isPopular'],
-                    departureTime: ride['departureTime'],
-                    driver: ride['driver'],
+          const SizedBox(height: 16),
+          Text(
+            "Où souhaitez-vous aller aujourd'hui ?",
+            style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  onTap: () => setState(() => _currentIndex = 1),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.search, color: _primaryColor),
+                        const SizedBox(width: 8),
+                        Text(
+                          "Rechercher",
+                          style: GoogleFonts.poppins(
+                            fontWeight: FontWeight.w500,
+                            color: _primaryColor,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                );
-              },
-            ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: InkWell(
+                  onTap: () => _offerRide(),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: Colors.white, width: 1),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.add_circle_outline,
+                          color: Colors.white,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          "Proposer",
+                          style: GoogleFonts.poppins(
+                            fontWeight: FontWeight.w500,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
 
-  // Carte de trajet en vedette
-  Widget _buildFeaturedRideCard({
-    required String from,
-    required String to,
-    required String price,
-    required String time,
-    required String seats,
-    required String rating,
-    required bool isPopular,
-    required String departureTime,
-    required Map<String, dynamic> driver,
-  }) {
-    return GestureDetector(
-      onTap: () {
-        _showRideDetailsModal(context, {
-          'from': from,
-          'to': to,
-          'price': price,
-          'time': time,
-          'seats': seats,
-          'rating': rating,
-          'departureTime': departureTime,
-          'driver': driver,
-        });
-      },
-      child: Container(
-        width: 240,
-        decoration: BoxDecoration(
-          color: _cardColor,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
+  Widget _buildStatisticsSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "Votre activité",
+          style: GoogleFonts.poppins(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: _textColor,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(
+              child: _buildStatCard(
+                icon: Icons.directions_car,
+                title: "12",
+                subtitle: "Trajets",
+                color: _primaryColor,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _buildStatCard(
+                icon: Icons.account_balance_wallet,
+                title: "145€",
+                subtitle: "Économisés",
+                color: _secondaryColor,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _buildStatCard(
+                icon: Icons.co2,
+                title: "45kg",
+                subtitle: "CO₂ évité",
+                color: _successColor,
+              ),
             ),
           ],
         ),
-        child: Stack(
+      ],
+    );
+  }
+
+  Widget _buildStatCard({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required Color color,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: _cardColor,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.1),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: color, size: 20),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            title,
+            style: GoogleFonts.poppins(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: _textColor,
+            ),
+          ),
+          Text(
+            subtitle,
+            style: GoogleFonts.poppins(fontSize: 12, color: _greyTextColor),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildUpcomingRidesSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Info trajet
-                  Row(
-                    children: [
-                      Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: _primaryColor,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          from,
-                          style: GoogleFonts.poppins(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
+            Text(
+              "Vos trajets à venir",
+              style: GoogleFonts.poppins(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: _textColor,
+              ),
+            ),
+            TextButton(
+              onPressed: () => setState(() => _currentIndex = 2),
+              child: Text(
+                "Voir tous",
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: _primaryColor,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        _buildUpcomingRideCard(
+          date: "Aujourd'hui",
+          time: "14:30",
+          departure: "Casablanca",
+          destination: "Rabat",
+          driver: "Ahmed Hassan",
+          price: "70 DH",
+          status: "Confirmé",
+          isDriver: false,
+        ),
+        const SizedBox(height: 12),
+        _buildUpcomingRideCard(
+          date: "Demain",
+          time: "09:15",
+          departure: "Rabat",
+          destination: "Casablanca",
+          driver: "Vous",
+          price: "75 DH",
+          status: "3 passagers",
+          isDriver: true,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildUpcomingRideCard({
+    required String date,
+    required String time,
+    required String departure,
+    required String destination,
+    required String driver,
+    required String price,
+    required String status,
+    required bool isDriver,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: _cardColor,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "$date · $time",
+                style: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w500,
+                  color: _primaryColor,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color:
+                      isDriver
+                          ? _secondaryColor.withOpacity(0.1)
+                          : _primaryColor.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  isDriver ? "Conducteur" : "Passager",
+                  style: GoogleFonts.poppins(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: isDriver ? _secondaryColor : _primaryColor,
                   ),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 3),
-                    child: Container(
-                      width: 2,
-                      height: 12,
-                      color: _greyTextColor.withOpacity(0.3),
-                      margin: const EdgeInsets.symmetric(vertical: 2),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Column(
+                children: [
+                  const Icon(Icons.circle, color: _primaryColor, size: 12),
+                  Container(
+                    width: 1,
+                    height: 30,
+                    color: _greyTextColor.withOpacity(0.5),
+                  ),
+                  const Icon(Icons.location_on, color: _errorColor, size: 14),
+                ],
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      departure,
+                      style: GoogleFonts.poppins(
+                        fontWeight: FontWeight.w500,
+                        color: _textColor,
+                      ),
+                    ),
+                    const SizedBox(height: 30),
+                    Text(
+                      destination,
+                      style: GoogleFonts.poppins(
+                        fontWeight: FontWeight.w500,
+                        color: _textColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const Divider(),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      image: DecorationImage(
+                        image: NetworkImage(
+                          isDriver
+                              ? 'https://randomuser.me/api/portraits/men/32.jpg'
+                              : 'https://randomuser.me/api/portraits/men/41.jpg',
+                        ),
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
-                  Row(
+                  const SizedBox(width: 8),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: Colors.red,
-                          shape: BoxShape.circle,
+                      Text(
+                        driver,
+                        style: GoogleFonts.poppins(
+                          fontWeight: FontWeight.w500,
+                          color: _textColor,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          to,
-                          style: GoogleFonts.poppins(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  // Détails du trajet
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _buildRideDetail(Icons.access_time, time),
-                      _buildRideDetail(Icons.people_outline, seats),
-                      _buildRideDetail(Icons.star_rate, rating),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  // Conducteur
-                  Row(
-                    children: [
-                      Container(
-                        width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: _primaryColor.withOpacity(0.1),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          driver['name'].substring(0, 1),
-                          style: GoogleFonts.poppins(
-                            color: _primaryColor,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      Row(
                         children: [
+                          const Icon(Icons.star, color: Colors.amber, size: 14),
                           Text(
-                            driver['name'],
+                            " 4.8",
                             style: GoogleFonts.poppins(
                               fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          Text(
-                            driver['car'],
-                            style: GoogleFonts.poppins(
-                              fontSize: 10,
                               color: _greyTextColor,
                             ),
                           ),
@@ -663,1050 +878,768 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  // Prix et bouton de réservation
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        price,
-                        style: GoogleFonts.poppins(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          color: _primaryColor,
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [_primaryColor, _secondaryColor],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          'Book Now',
-                          style: GoogleFonts.poppins(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ],
+                ],
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    price,
+                    style: GoogleFonts.poppins(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: _primaryColor,
+                    ),
+                  ),
+                  Text(
+                    status,
+                    style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      color: _greyTextColor,
+                    ),
                   ),
                 ],
               ),
-            ),
-            if (isPopular)
-              Positioned(
-                top: 12,
-                right: 12,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.orange.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.star, size: 12, color: Colors.orange),
-                      const SizedBox(width: 4),
-                      Text(
-                        'Popular',
-                        style: GoogleFonts.poppins(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.orange,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // Détail du trajet (icône + texte)
-  Widget _buildRideDetail(IconData icon, String text) {
-    return Row(
-      children: [
-        Icon(icon, size: 16, color: _greyTextColor),
-        const SizedBox(width: 4),
-        Text(
-          text,
-          style: GoogleFonts.poppins(
-            fontSize: 12,
-            color: _greyTextColor,
-          ),
-        ),
-      ],
-    );
-  }
-
-  // Conducteurs à proximité
-  Widget _buildNearbyDrivers() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Nearby Drivers',
-                style: GoogleFonts.poppins(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: _textColor,
-                ),
-              ),
-              TextButton(
-                onPressed: () {
-                  Navigator.pushNamed(context, '/all-drivers');
-                },
-                child: Text(
-                  'See all',
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    color: _primaryColor,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
             ],
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 120,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemCount: _nearbyDrivers.length,
-              itemBuilder: (context, index) {
-                final driver = _nearbyDrivers[index];
-                return Padding(
-                  padding: EdgeInsets.only(right: index == _nearbyDrivers.length - 1 ? 0 : 12),
-                  child: _buildDriverCard(
-                    name: driver['name'],
-                    car: driver['car'],
-                    distance: driver['distance'],
-                    rating: driver['rating'],
-                    isOnline: driver['isOnline'],
-                    eta: driver['eta'],
-                  ),
-                );
-              },
-            ),
           ),
         ],
       ),
     );
   }
 
-  // Carte de conducteur
-  Widget _buildDriverCard({
-    required String name,
-    required String car,
-    required String distance,
-    required String rating,
-    required bool isOnline,
-    required String eta,
-  }) {
-    return GestureDetector(
-      onTap: () {
-        _showDriverProfileModal(context, {
-          'name': name,
-          'car': car,
-          'distance': distance,
-          'rating': rating,
-          'isOnline': isOnline,
-          'eta': eta,
-        });
-      },
-      child: Container(
-        width: 160,
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: _cardColor,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Stack(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: _primaryColor.withOpacity(0.1),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        name.substring(0, 1),
-                        style: GoogleFonts.poppins(
-                          color: _primaryColor,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    if (isOnline)
-                      Positioned(
-                        right: 0,
-                        bottom: 0,
-                        child: Container(
-                          width: 10,
-                          height: 10,
-                          decoration: BoxDecoration(
-                            color: Colors.green,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.white,
-                              width: 2,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(width: 8),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      name,
-                      style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(
-                      car,
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        color: _greyTextColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _buildDriverInfo(Icons.location_on, distance),
-                _buildDriverInfo(Icons.star, rating),
-                _buildDriverInfo(Icons.timer, eta),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // Info conducteur (icône + texte)
-  Widget _buildDriverInfo(IconData icon, String text) {
-    return Row(
+  Widget _buildPopularDriversSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 14, color: _greyTextColor),
-        const SizedBox(width: 2),
         Text(
-          text,
+          "Conducteurs populaires",
           style: GoogleFonts.poppins(
-            fontSize: 11,
-            color: _greyTextColor,
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: _textColor,
+          ),
+        ),
+        const SizedBox(height: 16),
+        SizedBox(
+          height: 140,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [
+              _buildDriverCard(
+                name: "Sara Alami",
+                rating: "4.9",
+                image: "https://randomuser.me/api/portraits/women/33.jpg",
+                rides: "128",
+              ),
+              _buildDriverCard(
+                name: "Karim Mansouri",
+                rating: "4.8",
+                image: "https://randomuser.me/api/portraits/men/41.jpg",
+                rides: "95",
+              ),
+              _buildDriverCard(
+                name: "Leila Bennani",
+                rating: "4.7",
+                image: "https://randomuser.me/api/portraits/women/67.jpg",
+                rides: "87",
+              ),
+              _buildDriverCard(
+                name: "Omar Tazi",
+                rating: "4.9",
+                image: "https://randomuser.me/api/portraits/men/29.jpg",
+                rides: "112",
+              ),
+            ],
           ),
         ),
       ],
     );
   }
 
-  // Promotions spéciales
-  Widget _buildPromotions() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+  Widget _buildDriverCard({
+    required String name,
+    required String rating,
+    required String image,
+    required String rides,
+  }) {
+    return Container(
+      width: 120,
+      margin: const EdgeInsets.only(right: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: _cardColor,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Special Promotions',
-            style: GoogleFonts.poppins(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: _textColor,
+          Container(
+            width: 50,
+            height: 50,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              image: DecorationImage(
+                image: NetworkImage(image),
+                fit: BoxFit.cover,
+              ),
             ),
           ),
-          const SizedBox(height: 12),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [_secondaryColor, _primaryColor],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(16),
+          const SizedBox(height: 8),
+          Text(
+            name,
+            style: GoogleFonts.poppins(
+              fontWeight: FontWeight.w500,
+              color: _textColor,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(20),
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 4),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.star, color: Colors.amber, size: 14),
+              Text(
+                " $rating",
+                style: GoogleFonts.poppins(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: _textColor,
+                ),
+              ),
+            ],
+          ),
+          Text(
+            "$rides trajets",
+            style: GoogleFonts.poppins(fontSize: 11, color: _greyTextColor),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPromotionsSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "Promotions",
+          style: GoogleFonts.poppins(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: _textColor,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [_secondaryColor, _secondaryColor.withRed(220)],
+            ),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Icon(Icons.discount, color: Colors.white),
                   ),
-                  child: Text(
-                    'LIMITED OFFER',
+                  const SizedBox(width: 10),
+                  Text(
+                    "PROMO50",
                     style: GoogleFonts.poppins(
-                      fontSize: 10,
+                      fontSize: 18,
                       fontWeight: FontWeight.w600,
                       color: Colors.white,
                     ),
                   ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                "50% de réduction sur votre prochain trajet !",
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white,
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  '20% OFF your first 5 rides',
-                  style: GoogleFonts.poppins(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                "Valable jusqu'au 30 mai 2025",
+                style: GoogleFonts.poppins(
+                  fontSize: 12,
+                  color: Colors.white.withOpacity(0.8),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  'Use code: COVOITX20 at checkout',
-                  style: GoogleFonts.poppins(
-                    fontSize: 12,
-                    color: Colors.white.withOpacity(0.9),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    style: TextButton.styleFrom(
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  ElevatedButton(
+                    onPressed: () {},
+                    style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.white,
+                      foregroundColor: _secondaryColor,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     ),
-                    onPressed: () {
-                      // Action pour utiliser le code promo
-                    },
                     child: Text(
-                      'Use Now',
+                      "Appliquer",
+                      style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSearchRideScreen() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildSearchBar(),
+          const SizedBox(height: 20),
+          _buildQuickAccessButtons(),
+          const SizedBox(height: 20),
+          _buildPopularDestinations(),
+          const SizedBox(height: 20),
+          _buildRecentRides(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSearchBar() {
+    return Container(
+      decoration: BoxDecoration(
+        color: _cardColor,
+        borderRadius: BorderRadius.circular(15),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 15,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: _primaryColor.withOpacity(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.my_location,
+                    color: _primaryColor,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TextField(
+                    controller: _departureController,
+                    decoration: InputDecoration(
+                      hintText: "Départ",
+                      hintStyle: GoogleFonts.poppins(color: _greyTextColor),
+                      border: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                    style: GoogleFonts.poppins(fontSize: 14),
+                  ),
+                ),
+                if (_departureController.text.isNotEmpty)
+                  IconButton(
+                    icon: const Icon(
+                      Icons.close,
+                      size: 18,
+                      color: _greyTextColor,
+                    ),
+                    onPressed: () => _departureController.clear(),
+                  ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: Colors.red.withOpacity(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.location_on_outlined,
+                    color: Colors.red,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TextField(
+                    controller: _destinationController,
+                    decoration: InputDecoration(
+                      hintText: "Destination",
+                      hintStyle: GoogleFonts.poppins(color: _greyTextColor),
+                      border: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                    style: GoogleFonts.poppins(fontSize: 14),
+                  ),
+                ),
+                if (_destinationController.text.isNotEmpty)
+                  IconButton(
+                    icon: const Icon(
+                      Icons.close,
+                      size: 18,
+                      color: _greyTextColor,
+                    ),
+                    onPressed: () => _destinationController.clear(),
+                  ),
+              ],
+            ),
+          ),
+          const Divider(height: 1, thickness: 1),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: _greyTextColor.withOpacity(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.calendar_today_outlined,
+                    color: _greyTextColor,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => _selectDate(context),
+                    child: Text(
+                      _dateController.text,
                       style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: _primaryColor,
+                        fontSize: 14,
+                        color: _textColor,
                       ),
                     ),
                   ),
+                ),
+                const SizedBox(width: 20),
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: _greyTextColor.withOpacity(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.access_time,
+                    color: _greyTextColor,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => _selectTime(context),
+                    child: Text(
+                      _timeController.text,
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        color: _textColor,
+                      ),
+                    ),
+                  ),
+                ),
+                IconButton(
+                  icon: Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: _primaryColor.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Icon(
+                      Icons.tune,
+                      color: _primaryColor,
+                      size: 20,
+                    ),
+                  ),
+                  onPressed: () => _showFilters(),
                 ),
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  // Onglet Trajets
-  Widget _buildRidesTab() {
-    return SingleChildScrollView(
-      physics: const BouncingScrollPhysics(),
-      child: Column(
-        children: [
-          const SizedBox(height: 16),
-          // Filtres
-          _buildFilterChips(),
-          const SizedBox(height: 16),
-          // Liste des trajets
-          _buildRidesList(),
-          const SizedBox(height: 16),
-        ],
-      ),
-    );
-  }
-
-  // Chips de filtrage
-  Widget _buildFilterChips() {
-    final List<String> filters = ['Upcoming', 'Completed', 'Cancelled', 'All'];
-    
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        children: filters.map((filter) {
-          final isSelected = filter == 'Upcoming';
-          return Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: FilterChip(
-              label: Text(
-                filter,
-                style: GoogleFonts.poppins(
-                  fontSize: 14,
-                  color: isSelected ? Colors.white : _greyTextColor,
-                ),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            decoration: BoxDecoration(
+              color: _primaryColor,
+              borderRadius: const BorderRadius.only(
+                bottomLeft: Radius.circular(15),
+                bottomRight: Radius.circular(15),
               ),
-              selected: isSelected,
-              onSelected: (bool selected) {
-                // Action de filtrage
-              },
-              backgroundColor: Colors.white,
-              selectedColor: _primaryColor,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-                side: BorderSide(
-                  color: isSelected ? _primaryColor : _borderColor,
+            ),
+            child: Center(
+              child: Text(
+                "Rechercher des trajets",
+                style: GoogleFonts.poppins(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 15,
                 ),
               ),
             ),
-          );
-        }).toList(),
+          ),
+        ],
       ),
     );
   }
 
-  // Liste des trajets
-  Widget _buildRidesList() {
-    return ListView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      itemCount: _rides.length,
-      itemBuilder: (context, index) {
-        final ride = _rides[index];
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: _buildRideListItem(
-            from: ride['from'],
-            to: ride['to'],
-            date: ride['date'],
-            price: ride['price'],
-            status: ride['status'],
-            statusColor: ride['statusColor'],
-            driver: ride['driver'],
-            car: ride['car'],
-            passengers: ride['passengers'],
+  Widget _buildQuickAccessButtons() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "Accès rapide",
+          style: GoogleFonts.poppins(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: _textColor,
           ),
-        );
-      },
-    );
-  }
-
-  // Élément de liste de trajet
-  Widget _buildRideListItem({
-    required String from,
-    required String to,
-    required String date,
-    required String price,
-    required String status,
-    required Color statusColor,
-    required String driver,
-    required String car,
-    required List<String> passengers,
-  }) {
-    return GestureDetector(
-      onTap: () {
-        _showRideDetailsModal(context, {
-          'from': from,
-          'to': to,
-          'date': date,
-          'price': price,
-          'status': status,
-          'statusColor': statusColor,
-          'driver': driver,
-          'car': car,
-          'passengers': passengers,
-        });
-      },
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: _cardColor,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            _buildQuickAccessButton(
+              icon: Icons.work_outline,
+              label: "Travail",
+              color: Colors.blue,
+              isActive: true,
+            ),
+            _buildQuickAccessButton(
+              icon: Icons.school_outlined,
+              label: "Université",
+              color: Colors.purple,
+            ),
+            _buildQuickAccessButton(
+              icon: Icons.home_outlined,
+              label: "Maison",
+              color: Colors.orange,
+            ),
+            _buildQuickAccessButton(
+              icon: Icons.favorite_outline,
+              label: "Favoris",
+              color: Colors.red,
             ),
           ],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: _primaryColor,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  from,
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const Spacer(),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: statusColor.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    status,
-                    style: GoogleFonts.poppins(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: statusColor,
-                    ),
-                  ),
-                ),
-              ],
+      ],
+    );
+  }
+
+  Widget _buildQuickAccessButton({
+    required IconData icon,
+    required String label,
+    required Color color,
+    bool isActive = false,
+  }) {
+    return GestureDetector(
+      onTap: () {
+        // Action when button is tapped
+      },
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: isActive ? color.withOpacity(0.2) : color.withOpacity(0.1),
+              shape: BoxShape.circle,
+              border: isActive ? Border.all(color: color, width: 2) : null,
             ),
-            Padding(
-              padding: const EdgeInsets.only(left: 3),
-              child: Container(
-                width: 2,
-                height: 12,
-                color: _greyTextColor.withOpacity(0.3),
-                margin: const EdgeInsets.symmetric(vertical: 2),
+            child: Icon(icon, color: color, size: 22),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            label,
+            style: GoogleFonts.poppins(
+              fontSize: 12,
+              color: _textColor,
+              fontWeight: isActive ? FontWeight.w500 : FontWeight.w400,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPopularDestinations() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              "Destinations populaires",
+              style: GoogleFonts.poppins(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: _textColor,
               ),
             ),
-            Row(
-              children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: Colors.red,
-                    shape: BoxShape.circle,
-                  ),
+            TextButton(
+              onPressed: () {},
+              child: Text(
+                "Voir tout",
+                style: GoogleFonts.poppins(
+                  color: _primaryColor,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  to,
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
+              ),
             ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: _primaryColor.withOpacity(0.1),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    driver.substring(0, 1),
+          ],
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 140,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [
+              _buildDestinationCard(
+                city: "Tunis",
+                image:
+                    "https://images.unsplash.com/photo-1581539250439-c96689b516dd",
+                rides: "124 trajets",
+                isPopular: true,
+              ),
+              _buildDestinationCard(
+                city: "Sousse",
+                image:
+                    "https://images.unsplash.com/photo-1604357209793-fca5dca89f4c",
+                rides: "89 trajets",
+              ),
+              _buildDestinationCard(
+                city: "Sfax",
+                image:
+                    "https://images.unsplash.com/photo-1601584115197-04ecc0da31d8",
+                rides: "76 trajets",
+              ),
+              _buildDestinationCard(
+                city: "Djerba",
+                image:
+                    "https://images.unsplash.com/photo-1571896349842-33c89424de2d",
+                rides: "52 trajets",
+                isPopular: true,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDestinationCard({
+    required String city,
+    required String image,
+    required String rides,
+    bool isPopular = false,
+  }) {
+    return Container(
+      width: 180,
+      margin: const EdgeInsets.only(right: 12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(15),
+        image: DecorationImage(image: NetworkImage(image), fit: BoxFit.cover),
+      ),
+      child: Stack(
+        children: [
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(15),
+              gradient: LinearGradient(
+                begin: Alignment.bottomCenter,
+                end: Alignment.topCenter,
+                colors: [Colors.black.withOpacity(0.7), Colors.transparent],
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Text(
+                    city,
                     style: GoogleFonts.poppins(
-                      color: _primaryColor,
+                      color: Colors.white,
                       fontWeight: FontWeight.w600,
+                      fontSize: 16,
                     ),
                   ),
+                  const SizedBox(height: 4),
+                  Text(
+                    rides,
+                    style: GoogleFonts.poppins(
+                      color: Colors.white.withOpacity(0.9),
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (isPopular)
+            Positioned(
+              top: 10,
+              left: 10,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: _secondaryColor,
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                const SizedBox(width: 8),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
+                    const Icon(Icons.star, color: Colors.white, size: 12),
+                    const SizedBox(width: 4),
                     Text(
-                      driver,
+                      "Populaire",
                       style: GoogleFonts.poppins(
-                        fontSize: 14,
+                        color: Colors.white,
+                        fontSize: 10,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    Text(
-                      car,
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        color: _greyTextColor,
-                      ),
-                    ),
                   ],
                 ),
-                const Spacer(),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      price,
-                      style: GoogleFonts.poppins(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: _primaryColor,
-                      ),
-                    ),
-                    Text(
-                      date,
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        color: _greyTextColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            if (passengers.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Text(
-                'Passengers:',
-                style: GoogleFonts.poppins(
-                  fontSize: 12,
-                  color: _greyTextColor,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: passengers.map((passenger) {
-                  return Chip(
-                    label: Text(
-                      passenger,
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                      ),
-                    ),
-                    backgroundColor: _backgroundColor,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                      side: BorderSide(
-                        color: _borderColor,
-                        width: 1,
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  // Onglet Messages
-  Widget _buildMessagesTab() {
-    return Column(
-      children: [
-        const SizedBox(height: 16),
-        // Barre de recherche de messages
-        _buildMessageSearchBar(),
-        const SizedBox(height: 16),
-        // Liste des messages
-        Expanded(
-          child: ListView.builder(
-            physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: _messages.length,
-            itemBuilder: (context, index) {
-              final message = _messages[index];
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _buildMessageItem(
-                  name: message['name'],
-                  message: message['message'],
-                  time: message['time'],
-                  unread: message['unread'],
-                  isOnline: message['isOnline'],
-                  avatar: message['avatar'],
-                  ride: message['ride'],
-                ),
-              );
-            },
-          ),
-        ),
-      ],
-    );
-  }
-
-  // Barre de recherche de messages
-  Widget _buildMessageSearchBar() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            const Icon(Icons.search, color: _greyTextColor),
-            const SizedBox(width: 8),
-            Expanded(
-              child: TextField(
-                decoration: InputDecoration(
-                  hintText: 'Search messages...',
-                  hintStyle: GoogleFonts.poppins(
-                    color: _greyTextColor,
-                    fontSize: 14,
-                  ),
-                  border: InputBorder.none,
-                ),
               ),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // Élément de message
-  Widget _buildMessageItem({
-    required String name,
-    required String message,
-    required String time,
-    required bool unread,
-    required bool isOnline,
-    required String avatar,
-    required String ride,
-  }) {
-    return GestureDetector(
-      onTap: () {
-        _showChatScreen(context, {
-          'name': name,
-          'avatar': avatar,
-          'ride': ride,
-        });
-      },
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: _cardColor,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Stack(
-              children: [
-                Container(
-                  width: 50,
-                  height: 50,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: _primaryColor.withOpacity(0.1),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    avatar,
-                    style: GoogleFonts.poppins(
-                      color: _primaryColor,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 18,
-                    ),
-                  ),
-                ),
-                if (isOnline)
-                  Positioned(
-                    right: 0,
-                    bottom: 0,
-                    child: Container(
-                      width: 12,
-                      height: 12,
-                      decoration: BoxDecoration(
-                        color: Colors.green,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: Colors.white,
-                          width: 2,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        name,
-                        style: GoogleFonts.poppins(
-                          fontSize: 16,
-                          fontWeight: unread ? FontWeight.w600 : FontWeight.w500,
-                        ),
-                      ),
-                      const Spacer(),
-                      Text(
-                        time,
-                        style: GoogleFonts.poppins(
-                          fontSize: 12,
-                          color: _greyTextColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    ride,
-                    style: GoogleFonts.poppins(
-                      fontSize: 12,
-                      color: _primaryColor,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    message,
-                    style: GoogleFonts.poppins(
-                      fontSize: 14,
-                      color: _greyTextColor,
-                      fontWeight: unread ? FontWeight.w500 : FontWeight.w400,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-            if (unread)
-              Container(
-                width: 10,
-                height: 10,
-                margin: const EdgeInsets.only(left: 8),
-                decoration: const BoxDecoration(
-                  color: _primaryColor,
-                  shape: BoxShape.circle,
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // Onglet Profil
-  Widget _buildProfileTab() {
-    return SingleChildScrollView(
-      physics: const BouncingScrollPhysics(),
-      child: Column(
-        children: [
-          const SizedBox(height: 24),
-          // En-tête du profil
-          _buildProfileHeader(),
-          const SizedBox(height: 24),
-          // Options du profil
-          _buildProfileOptions(),
-          const SizedBox(height: 24),
         ],
       ),
     );
   }
 
-  // En-tête du profil
-  Widget _buildProfileHeader() {
+  Widget _buildRecentRides() {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Stack(
-          alignment: Alignment.bottomRight,
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Container(
-              width: 120,
-              height: 120,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: const LinearGradient(
-                  colors: [_primaryColor, _secondaryColor],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: const Icon(
-                Icons.person,
-                size: 60,
-                color: Colors.white,
+            Text(
+              "Trajets récents",
+              style: GoogleFonts.poppins(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: _textColor,
               ),
             ),
-            GestureDetector(
-              onTap: () {
-                _showEditProfileModal(context);
-              },
-              child: Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: _primaryColor,
-                    width: 2,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.edit,
-                  size: 18,
+            TextButton(
+              onPressed: () {},
+              child: Text(
+                "Voir tout",
+                style: GoogleFonts.poppins(
                   color: _primaryColor,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 16),
-        Text(
-          'John Doe',
-          style: GoogleFonts.poppins(
-            fontSize: 22,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          'john.doe@example.com',
-          style: GoogleFonts.poppins(
-            fontSize: 14,
-            color: _greyTextColor,
-          ),
-        ),
-        const SizedBox(height: 16),
-        // Statistiques
-        Container(
-          margin: const EdgeInsets.symmetric(horizontal: 32),
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          decoration: BoxDecoration(
-            color: _cardColor,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _buildProfileStat('4.9', 'Rating'),
-              _buildProfileStat('42', 'Trips'),
-              _buildProfileStat('2', 'Vehicles'),
-            ],
-          ),
+        const SizedBox(height: 12),
+        ListView.separated(
+          physics: const NeverScrollableScrollPhysics(),
+          shrinkWrap: true,
+          itemCount: 3,
+          separatorBuilder: (context, index) => const SizedBox(height: 12),
+          itemBuilder: (context, index) => _buildRideCard(index),
         ),
       ],
     );
   }
 
-  // Statistique du profil
-  Widget _buildProfileStat(String value, String label) {
-    return Column(
-      children: [
-        Text(
-          value,
-          style: GoogleFonts.poppins(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: _primaryColor,
-          ),
-        ),
-        Text(
-          label,
-          style: GoogleFonts.poppins(
-            fontSize: 12,
-            color: _greyTextColor,
-          ),
-        ),
-      ],
-    );
-  }
-
-  // Options du profil
-  Widget _buildProfileOptions() {
-    final List<Map<String, dynamic>> options = [
-      {'icon': Icons.person_outline, 'title': 'Edit Profile'},
-      {'icon': Icons.payment, 'title': 'Payment Methods'},
-      {'icon': Icons.history, 'title': 'Ride History'},
-      {'icon': Icons.star_outline, 'title': 'Favorites'},
-      {'icon': Icons.notifications_none, 'title': 'Notifications'},
-      {'icon': Icons.help_outline, 'title': 'Help & Support'},
-      {'icon': Icons.settings, 'title': 'Settings'},
-      {'icon': Icons.logout, 'title': 'Logout', 'isLogout': true},
+  Widget _buildRideCard(int index) {
+    final List<Map<String, dynamic>> rides = [
+      {
+        "from": "Tunis",
+        "to": "Sousse",
+        "date": "Aujourd'hui, 08:30",
+        "price": "12 TND",
+        "seats": "3 places",
+        "driver": "Ahmed",
+        "rating": "4.8",
+        "car": "Peugeot 208",
+        "time": "1h 30min",
+      },
+      {
+        "from": "Sfax",
+        "to": "Tunis",
+        "date": "Hier, 16:45",
+        "price": "18 TND",
+        "seats": "2 places",
+        "driver": "Mohamed",
+        "rating": "4.5",
+        "car": "Renault Clio",
+        "time": "2h 15min",
+      },
+      {
+        "from": "Nabeul",
+        "to": "Hammamet",
+        "date": "12 juin, 10:15",
+        "price": "8 TND",
+        "seats": "4 places",
+        "driver": "Ali",
+        "rating": "4.9",
+        "car": "Hyundai i20",
+        "time": "45min",
+      },
     ];
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: _cardColor,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(15),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
@@ -1716,1026 +1649,1002 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       child: Column(
-        children: options.map((option) {
-          final isLogout = option['isLogout'] ?? false;
-          return Column(
+        children: [
+          Row(
             children: [
-              _buildProfileOption(
-                icon: option['icon'],
-                title: option['title'],
-                isLogout: isLogout,
-                onTap: () {
-                  if (option['title'] == 'Logout') {
-                    _showLogoutConfirmation(context);
-                  } else {
-                    // Naviguer vers la page correspondante
-                  }
-                },
+              const Icon(Icons.my_location, color: _primaryColor, size: 16),
+              const SizedBox(width: 8),
+              Text(
+                rides[index]["from"],
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
-              if (option != options.last)
-                const Divider(height: 1, indent: 16, endIndent: 16),
+              const SizedBox(width: 8),
+              const Icon(Icons.arrow_forward, size: 16, color: _greyTextColor),
+              const SizedBox(width: 8),
+              const Icon(
+                Icons.location_on_outlined,
+                color: Colors.red,
+                size: 16,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                rides[index]["to"],
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
             ],
-          );
-        }).toList(),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.access_time,
+                    size: 16,
+                    color: _greyTextColor,
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    rides[index]["date"],
+                    style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      color: _greyTextColor,
+                    ),
+                  ),
+                ],
+              ),
+              Text(
+                rides[index]["price"],
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: _primaryColor,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.person_outline,
+                    size: 16,
+                    color: _greyTextColor,
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    rides[index]["seats"],
+                    style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      color: _greyTextColor,
+                    ),
+                  ),
+                ],
+              ),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.directions_car,
+                    size: 16,
+                    color: _greyTextColor,
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    rides[index]["car"],
+                    style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      color: _greyTextColor,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const Divider(height: 1),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 12,
+                    backgroundImage: NetworkImage(
+                      'https://randomuser.me/api/portraits/men/${index + 30}.jpg',
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    "Conducteur: ${rides[index]["driver"]}",
+                    style: GoogleFonts.poppins(fontSize: 12, color: _textColor),
+                  ),
+                  const SizedBox(width: 5),
+                  const Icon(Icons.star, size: 16, color: Colors.amber),
+                  Text(
+                    rides[index]["rating"],
+                    style: GoogleFonts.poppins(fontSize: 12, color: _textColor),
+                  ),
+                ],
+              ),
+              ElevatedButton(
+                onPressed: () {},
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: _primaryColor,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                child: Text(
+                  "Réserver",
+                  style: GoogleFonts.poppins(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
 
-  // Option du profil
-  Widget _buildProfileOption({
-    required IconData icon,
-    required String title,
-    bool isLogout = false,
-    required VoidCallback onTap,
+  Widget _buildMyRidesScreen() {
+    return TabBarView(
+      controller: _tabController,
+      children: [
+        _buildUpcomingRides(),
+        _buildPastRides(),
+        _buildCancelledRides(),
+      ],
+    );
+  }
+
+  Widget _buildUpcomingRides() {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        _buildRideItem(
+          status: "Confirmé",
+          statusColor: _primaryColor,
+          from: "Tunis",
+          to: "Sousse",
+          date: "15 juin 2023",
+          time: "08:30",
+          price: "12 TND",
+          seats: "2/4 places",
+          driver: "Ahmed",
+          rating: "4.8",
+          car: "Peugeot 208",
+          showActions: true,
+        ),
+        const SizedBox(height: 16),
+        _buildRideItem(
+          status: "En attente",
+          statusColor: Colors.orange,
+          from: "Sfax",
+          to: "Tunis",
+          date: "18 juin 2023",
+          time: "16:00",
+          price: "18 TND",
+          seats: "1/3 places",
+          driver: "Mohamed",
+          rating: "4.5",
+          car: "Renault Clio",
+          showActions: true,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPastRides() {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        _buildRideItem(
+          status: "Terminé",
+          statusColor: Colors.green,
+          from: "Nabeul",
+          to: "Hammamet",
+          date: "10 juin 2023",
+          time: "10:15",
+          price: "8 TND",
+          seats: "4/4 places",
+          driver: "Ali",
+          rating: "4.9",
+          car: "Hyundai i20",
+          showRating: true,
+        ),
+        const SizedBox(height: 16),
+        _buildRideItem(
+          status: "Terminé",
+          statusColor: Colors.green,
+          from: "Tunis",
+          to: "Bizerte",
+          date: "5 juin 2023",
+          time: "14:30",
+          price: "10 TND",
+          seats: "3/4 places",
+          driver: "Samir",
+          rating: "4.7",
+          car: "Kia Picanto",
+          showRating: true,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCancelledRides() {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        SvgPicture.asset(
+          'assets/no_rides.svg',
+          height: 150,
+          color: _greyTextColor.withOpacity(0.5),
+        ),
+        const SizedBox(height: 20),
+        Text(
+          "Aucun trajet annulé",
+          style: GoogleFonts.poppins(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: _textColor,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 40),
+          child: Text(
+            "Vous n'avez annulé aucun trajet récemment",
+            textAlign: TextAlign.center,
+            style: GoogleFonts.poppins(fontSize: 14, color: _greyTextColor),
+          ),
+        ),
+        const SizedBox(height: 20),
+        ElevatedButton(
+          onPressed: () {
+            setState(() => _currentIndex = 0);
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: _primaryColor,
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          child: Text(
+            "Rechercher un trajet",
+            style: GoogleFonts.poppins(
+              color: Colors.white,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildRideItem({
+    required String status,
+    required Color statusColor,
+    required String from,
+    required String to,
+    required String date,
+    required String time,
+    required String price,
+    required String seats,
+    required String driver,
+    required String rating,
+    required String car,
+    bool showActions = false,
+    bool showRating = false,
   }) {
-    return ListTile(
-      leading: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: isLogout
-              ? Colors.red.withOpacity(0.1)
-              : _primaryColor.withOpacity(0.1),
-          shape: BoxShape.circle,
-        ),
-        child: Icon(
-          icon,
-          color: isLogout ? Colors.red : _primaryColor,
-        ),
-      ),
-      title: Text(
-        title,
-        style: GoogleFonts.poppins(
-          fontWeight: FontWeight.w500,
-          color: isLogout ? Colors.red : _textColor,
-        ),
-      ),
-      trailing: Icon(
-        Icons.chevron_right,
-        color: isLogout ? Colors.red : _greyTextColor,
-      ),
-      onTap: onTap,
-    );
-  }
-
-  // Barre de navigation flottante
-  Widget _buildFloatingNavBar() {
-    final List<Map<String, dynamic>> navItems = [
-      {
-        'icon': Icons.home,
-        'outlined': Icons.home_outlined,
-        'label': 'Home',
-      },
-      {
-        'icon': Icons.directions_car,
-        'outlined': Icons.directions_car_outlined,
-        'label': 'Rides',
-      },
-      {
-        'icon': Icons.message,
-        'outlined': Icons.message_outlined,
-        'label': 'Messages',
-      },
-      {
-        'icon': Icons.person,
-        'outlined': Icons.person_outlined,
-        'label': 'Profile',
-      },
-    ];
-
     return Container(
-      margin: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: _cardColor,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(15),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 20,
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
             offset: const Offset(0, 4),
           ),
         ],
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: BottomNavigationBar(
-          currentIndex: _currentIndex,
-          onTap: (index) {
-            setState(() => _currentIndex = index);
-            _pageController.jumpToPage(index);
-          },
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: _cardColor,
-          selectedItemColor: _primaryColor,
-          unselectedItemColor: _greyTextColor,
-          selectedLabelStyle: GoogleFonts.poppins(fontSize: 12),
-          unselectedLabelStyle: GoogleFonts.poppins(fontSize: 12),
-          items: navItems.map((item) {
-            final isSelected = _currentIndex == navItems.indexOf(item);
-            return BottomNavigationBarItem(
-              icon: Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: isSelected
-                      ? _primaryColor.withOpacity(0.1)
-                      : Colors.transparent,
-                ),
-                child: Icon(
-                  isSelected ? item['icon'] : item['outlined'],
-                  size: 24,
-                ),
-              ),
-              label: item['label'],
-            );
-          }).toList(),
-        ),
-      ),
-    );
-  }
-
-  // Fonctions pour les modales et écrans supplémentaires
-
-  void _showSearchModal(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) {
-        return Container(
-          height: MediaQuery.of(context).size.height * 0.85,
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-          padding: const EdgeInsets.all(16),
-          child: Column(
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
-                  color: _greyTextColor.withOpacity(0.3),
-                  borderRadius: BorderRadius.circular(2),
+                  color: statusColor.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(20),
                 ),
-              ),
-              TextField(
-                decoration: InputDecoration(
-                  hintText: 'Where do you want to go?',
-                  hintStyle: GoogleFonts.poppins(),
-                  prefixIcon: const Icon(Icons.search),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
-                  ),
-                  filled: true,
-                  fillColor: _backgroundColor,
-                ),
-                style: GoogleFonts.poppins(),
-              ),
-              const SizedBox(height: 16),
-              Expanded(
-                child: ListView(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    _buildRecentSearchItem('Tunis to Sousse'),
-                    _buildRecentSearchItem('Tunis to Hammamet'),
-                    _buildRecentSearchItem('Tunis to Bizerte'),
-                    _buildRecentSearchItem('Tunis to Djerba'),
+                    Icon(
+                      status == "Confirmé"
+                          ? Icons.check_circle_outline
+                          : status == "En attente"
+                          ? Icons.access_time
+                          : Icons.done_all,
+                      color: statusColor,
+                      size: 14,
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      status,
+                      style: GoogleFonts.poppins(
+                        color: statusColor,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                   ],
                 ),
               ),
+              Text(
+                price,
+                style: GoogleFonts.poppins(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: _primaryColor,
+                ),
+              ),
             ],
           ),
-        );
-      },
-    );
-  }
-
-  Widget _buildRecentSearchItem(String searchText) {
-    return ListTile(
-      leading: const Icon(Icons.history, color: _greyTextColor),
-      title: Text(searchText, style: GoogleFonts.poppins()),
-      trailing: IconButton(
-        icon: const Icon(Icons.arrow_outward, size: 18),
-        onPressed: () {},
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              const Icon(Icons.my_location, color: _primaryColor, size: 16),
+              const SizedBox(width: 8),
+              Text(
+                from,
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Icon(Icons.arrow_forward, size: 16, color: _greyTextColor),
+              const SizedBox(width: 8),
+              const Icon(
+                Icons.location_on_outlined,
+                color: Colors.red,
+                size: 16,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                to,
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.calendar_today,
+                    size: 16,
+                    color: _greyTextColor,
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    "$date à $time",
+                    style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      color: _greyTextColor,
+                    ),
+                  ),
+                ],
+              ),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.person_outline,
+                    size: 16,
+                    color: _greyTextColor,
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    seats,
+                    style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      color: _greyTextColor,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              const Icon(Icons.directions_car, size: 16, color: _greyTextColor),
+              const SizedBox(width: 8),
+              Text(
+                car,
+                style: GoogleFonts.poppins(fontSize: 12, color: _greyTextColor),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const Divider(height: 1),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 16,
+                    backgroundImage: NetworkImage(
+                      'https://randomuser.me/api/portraits/men/${driver == "Ahmed"
+                          ? 30
+                          : driver == "Mohamed"
+                          ? 32
+                          : 34}.jpg',
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        driver,
+                        style: GoogleFonts.poppins(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          const Icon(Icons.star, size: 14, color: Colors.amber),
+                          const SizedBox(width: 2),
+                          Text(
+                            rating,
+                            style: GoogleFonts.poppins(
+                              fontSize: 12,
+                              color: _greyTextColor,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              if (showActions)
+                Row(
+                  children: [
+                    OutlinedButton(
+                      onPressed: () {},
+                      style: OutlinedButton.styleFrom(
+                        side: BorderSide(color: _primaryColor),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: Text(
+                        "Détails",
+                        style: GoogleFonts.poppins(
+                          color: _primaryColor,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    ElevatedButton(
+                      onPressed: () {},
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor:
+                            status == "En attente"
+                                ? _primaryColor
+                                : _errorColor,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: Text(
+                        status == "En attente" ? "Accepter" : "Annuler",
+                        style: GoogleFonts.poppins(
+                          color: Colors.white,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              else if (showRating)
+                OutlinedButton(
+                  onPressed: () {},
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(color: _primaryColor),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.star_outline,
+                        size: 16,
+                        color: _primaryColor,
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        "Évaluer",
+                        style: GoogleFonts.poppins(
+                          color: _primaryColor,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
 
-  void _showFilterModal(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) {
-        return Container(
+  // Écran des messages
+  Widget _buildMessagesScreen() {
+    return Column(
+      children: [
+        Padding(
           padding: const EdgeInsets.all(16),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          child: TextField(
+            decoration: InputDecoration(
+              hintText: "Rechercher des messages",
+              prefixIcon: const Icon(Icons.search),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: _greyTextColor.withOpacity(0.3)),
+              ),
+              filled: true,
+              fillColor: _greyTextColor.withOpacity(0.05),
+            ),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 16),
+        ),
+        Expanded(
+          child: ListView.builder(
+            itemCount: 5,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemBuilder: (context, index) {
+              final messages = [
+                {
+                  "name": "Ahmed Ben Salah",
+                  "message": "Bonjour, à quelle heure partons-nous demain ?",
+                  "time": "10:30",
+                  "unread": true,
+                  "avatar": "https://randomuser.me/api/portraits/men/30.jpg",
+                },
+                {
+                  "name": "Mohamed Ali",
+                  "message": "Je serai là dans 10 minutes",
+                  "time": "Hier",
+                  "unread": false,
+                  "avatar": "https://randomuser.me/api/portraits/men/32.jpg",
+                },
+                {
+                  "name": "Fatma Ben Ammar",
+                  "message": "Merci pour le trajet !",
+                  "time": "12 juin",
+                  "unread": false,
+                  "avatar": "https://randomuser.me/api/portraits/women/33.jpg",
+                },
+                {
+                  "name": "Samir Khemiri",
+                  "message": "Pouvons-nous changer le point de rencontre ?",
+                  "time": "10 juin",
+                  "unread": true,
+                  "avatar": "https://randomuser.me/api/portraits/men/34.jpg",
+                },
+                {
+                  "name": "Support Covoiturage",
+                  "message": "Votre paiement a été accepté",
+                  "time": "5 juin",
+                  "unread": false,
+                  "avatar": "https://randomuser.me/api/portraits/lego/5.jpg",
+                },
+              ];
+              final message = messages[index];
+              return Container(
+                margin: const EdgeInsets.only(bottom: 12),
                 decoration: BoxDecoration(
-                  color: _greyTextColor.withOpacity(0.3),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              Text(
-                'Filter Rides',
-                style: GoogleFonts.poppins(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 16),
-              _buildFilterOption('Departure Time', Icons.access_time),
-              _buildFilterOption('Price Range', Icons.attach_money),
-              _buildFilterOption('Vehicle Type', Icons.directions_car),
-              _buildFilterOption('Rating', Icons.star),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _primaryColor,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                  color: _cardColor,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
                     ),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                  ],
+                ),
+                child: ListTile(
+                  leading: badges.Badge(
+                    badgeStyle: const badges.BadgeStyle(
+                      badgeColor: _primaryColor,
+                      padding: EdgeInsets.all(5),
+                    ),
+                    position: badges.BadgePosition.bottomEnd(bottom: 8, end: 8),
+                    showBadge: message["unread"] as bool,
+                    child: CircleAvatar(
+                      radius: 24,
+                      backgroundImage: NetworkImage(
+                        message["avatar"] as String,
+                      ),
+                    ),
                   ),
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                  child: Text(
-                    'Apply Filters',
+                  title: Text(
+                    message["name"] as String,
                     style: GoogleFonts.poppins(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
+                      fontWeight:
+                          message["unread"] as bool
+                              ? FontWeight.w600
+                              : FontWeight.w500,
                     ),
                   ),
+                  subtitle: Text(
+                    message["message"] as String,
+                    style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      color: _greyTextColor,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        message["time"] as String,
+                        style: GoogleFonts.poppins(
+                          fontSize: 10,
+                          color: _greyTextColor,
+                        ),
+                      ),
+                      if (message["unread"] as bool)
+                        Container(
+                          width: 10,
+                          height: 10,
+                          decoration: const BoxDecoration(
+                            color: _primaryColor,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                    ],
+                  ),
+                  onTap:
+                      () => _openChat(
+                        message["name"] as String,
+                        message["avatar"] as String,
+                      ),
                 ),
-              ),
-            ],
+              );
+            },
           ),
-        );
-      },
+        ),
+      ],
     );
   }
 
-  Widget _buildFilterOption(String title, IconData icon) {
+  // Écran du profil
+  Widget _buildProfileScreen() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          const SizedBox(height: 20),
+          Stack(
+            alignment: Alignment.bottomRight,
+            children: [
+              Container(
+                width: 120,
+                height: 120,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: _primaryColor, width: 3),
+                  image: const DecorationImage(
+                    image: NetworkImage(
+                      'https://randomuser.me/api/portraits/men/32.jpg',
+                    ),
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: _primaryColor,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2),
+                ),
+                child: const Icon(Icons.edit, color: Colors.white, size: 16),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text(
+            "Mohamed Ali",
+            style: GoogleFonts.poppins(
+              fontSize: 22,
+              fontWeight: FontWeight.w600,
+              color: _textColor,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.star, color: Colors.amber, size: 18),
+              const SizedBox(width: 4),
+              Text(
+                "4.8 (56 avis)",
+                style: GoogleFonts.poppins(fontSize: 14, color: _greyTextColor),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: _cardColor,
+              borderRadius: BorderRadius.circular(15),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Column(
+              children: [
+                _buildProfileInfoItem(
+                  icon: Icons.phone,
+                  title: "Téléphone",
+                  value: "+216 12 345 678",
+                ),
+                const Divider(),
+                _buildProfileInfoItem(
+                  icon: Icons.email,
+                  title: "Email",
+                  value: "mohamed.ali@example.com",
+                ),
+                const Divider(),
+                _buildProfileInfoItem(
+                  icon: Icons.credit_card,
+                  title: "Moyen de paiement",
+                  value: "Carte Mastercard •••• 1234",
+                ),
+                const Divider(),
+                _buildProfileInfoItem(
+                  icon: Icons.verified_user,
+                  title: "Vérification",
+                  value: "Compte vérifié",
+                  valueColor: _successColor,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: _cardColor,
+              borderRadius: BorderRadius.circular(15),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "Statistiques",
+                  style: GoogleFonts.poppins(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    _buildStatItem(value: "124", label: "Trajets"),
+                    _buildStatItem(value: "4.8", label: "Évaluation"),
+                    _buildStatItem(value: "98%", label: "Ponctualité"),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () {},
+              style: ElevatedButton.styleFrom(
+                backgroundColor: _primaryColor,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: Text(
+                "Modifier le profil",
+                style: GoogleFonts.poppins(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProfileInfoItem({
+    required IconData icon,
+    required String title,
+    required String value,
+    Color valueColor = _textColor,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
-          Icon(icon, color: _greyTextColor),
+          Icon(icon, color: _primaryColor, size: 22),
           const SizedBox(width: 12),
-          Text(
-            title,
-            style: GoogleFonts.poppins(),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: GoogleFonts.poppins(
+                    fontSize: 12,
+                    color: _greyTextColor,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  value,
+                  style: GoogleFonts.poppins(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: valueColor,
+                  ),
+                ),
+              ],
+            ),
           ),
-          const Spacer(),
           const Icon(Icons.chevron_right, color: _greyTextColor),
         ],
       ),
     );
   }
 
-  void _showCreateRideModal(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) {
-        return Container(
-          height: MediaQuery.of(context).size.height * 0.9,
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 16),
-                decoration: BoxDecoration(
-                  color: _greyTextColor.withOpacity(0.3),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              Text(
-                'Create a Ride',
-                style: GoogleFonts.poppins(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 24),
-              _buildFormField('From', Icons.location_on),
-              const SizedBox(height: 16),
-              _buildFormField('To', Icons.location_on),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildFormField('Date', Icons.calendar_today),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: _buildFormField('Time', Icons.access_time),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              _buildFormField('Price per seat', Icons.attach_money),
-              const SizedBox(height: 16),
-              _buildFormField('Available seats', Icons.people),
-              const SizedBox(height: 16),
-              _buildFormField('Vehicle', Icons.directions_car),
-              const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _primaryColor,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
-                  onPressed: () {
-                    Navigator.pop(context);
-                    _showRideCreatedSuccess(context);
-                  },
-                  child: Text(
-                    'Publish Ride',
-                    style: GoogleFonts.poppins(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildFormField(String label, IconData icon) {
-    return TextField(
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: GoogleFonts.poppins(),
-        prefixIcon: Icon(icon, color: _greyTextColor),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: _borderColor),
-        ),
-      ),
-    );
-  }
-
-  void _showRideCreatedSuccess(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: _successColor.withOpacity(0.1),
-                ),
-                child: Icon(
-                  Icons.check_circle,
-                  size: 40,
-                  color: _successColor,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Ride Created!',
-                style: GoogleFonts.poppins(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Your ride has been successfully published and is now visible to other users.',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.poppins(
-                  color: _greyTextColor,
-                ),
-              ),
-              const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _primaryColor,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                  ),
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                  child: Text(
-                    'OK',
-                    style: GoogleFonts.poppins(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  void _showFindRideModal(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) {
-        return Container(
-          height: MediaQuery.of(context).size.height * 0.85,
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 16),
-                decoration: BoxDecoration(
-                  color: _greyTextColor.withOpacity(0.3),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              Text(
-                'Find a Ride',
-                style: GoogleFonts.poppins(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 24),
-              _buildFormField('From', Icons.location_on),
-              const SizedBox(height: 16),
-              _buildFormField('To', Icons.location_on),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildFormField('Date', Icons.calendar_today),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: _buildFormField('Passengers', Icons.people),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _primaryColor,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
-                  onPressed: () {
-                    Navigator.pop(context);
-                    setState(() {
-                      _currentIndex = 0; // Rediriger vers l'onglet Accueil
-                      _pageController.jumpToPage(0);
-                    });
-                  },
-                  child: Text(
-                    'Search Rides',
-                    style: GoogleFonts.poppins(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  void _showScheduleModal(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) {
-        return Container(
-          padding: const EdgeInsets.all(16),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 16),
-                decoration: BoxDecoration(
-                  color: _greyTextColor.withOpacity(0.3),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              Text(
-                'Schedule a Ride',
-                style: GoogleFonts.poppins(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 16),
-              _buildScheduleOption('One-time ride', Icons.calendar_today),
-              _buildScheduleOption('Daily commute', Icons.repeat),
-              _buildScheduleOption('Weekly commute', Icons.date_range),
-              const SizedBox(height: 16),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildScheduleOption(String title, IconData icon) {
-    return ListTile(
-      leading: Icon(icon, color: _primaryColor),
-      title: Text(title, style: GoogleFonts.poppins()),
-      trailing: const Icon(Icons.chevron_right, color: _greyTextColor),
-      onTap: () {
-        Navigator.pop(context);
-        _showCreateRideModal(context);
-      },
-    );
-  }
-
-  void _showRideDetailsModal(BuildContext context, Map<String, dynamic> ride) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) {
-        return Container(
-          height: MediaQuery.of(context).size.height * 0.9,
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-          padding: const EdgeInsets.all(16),
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 40,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: 16),
-                  decoration: BoxDecoration(
-                    color: _greyTextColor.withOpacity(0.3),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                Text(
-                  'Ride Details',
-                  style: GoogleFonts.poppins(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                _buildRideDetailSection(
-                  'Route',
-                  [
-                    _buildRouteDetail('From', ride['from'], Icons.location_on, _primaryColor),
-                    const SizedBox(height: 8),
-                    _buildRouteDetail('To', ride['to'], Icons.location_on, Colors.red),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                _buildRideDetailSection(
-                  'Departure',
-                  [
-                    _buildRouteDetail('Date', ride['date'], Icons.calendar_today, _greyTextColor),
-                    const SizedBox(height: 8),
-                    _buildRouteDetail('Time', ride['departureTime'], Icons.access_time, _greyTextColor),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                _buildRideDetailSection(
-                  'Details',
-                  [
-                    _buildRouteDetail('Price', ride['price'], Icons.attach_money, _primaryColor),
-                    const SizedBox(height: 8),
-                    _buildRouteDetail('Duration', ride['time'], Icons.timer, _greyTextColor),
-                    const SizedBox(height: 8),
-                    _buildRouteDetail('Available seats', ride['seats'], Icons.people, _greyTextColor),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                _buildRideDetailSection(
-                  'Driver',
-                  [
-                    _buildDriverInfoCard(ride['driver']),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _primaryColor,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
-                    onPressed: () {
-                      Navigator.pop(context);
-                      _showBookingConfirmation(context, ride);
-                    },
-                    child: Text(
-                      'Book Now',
-                      style: GoogleFonts.poppins(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildRideDetailSection(String title, List<Widget> children) {
+  Widget _buildStatItem({required String value, required String label}) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          style: GoogleFonts.poppins(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: _backgroundColor,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Column(
-            children: children,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildRouteDetail(String label, String value, IconData icon, Color color) {
-    return Row(
-      children: [
-        Icon(icon, size: 20, color: color),
-        const SizedBox(width: 12),
-        Text(
-          label,
-          style: GoogleFonts.poppins(
-            color: _greyTextColor,
-          ),
-        ),
-        const Spacer(),
         Text(
           value,
           style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w500,
+            fontSize: 22,
+            fontWeight: FontWeight.w600,
+            color: _primaryColor,
           ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          label,
+          style: GoogleFonts.poppins(fontSize: 12, color: _greyTextColor),
         ),
       ],
     );
   }
 
-  Widget _buildDriverInfoCard(Map<String, dynamic> driver) {
-    return Row(
-      children: [
-        Container(
-          width: 50,
-          height: 50,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: _primaryColor.withOpacity(0.1),
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            driver['name'].substring(0, 1),
-            style: GoogleFonts.poppins(
-              color: _primaryColor,
-              fontWeight: FontWeight.w600,
-              fontSize: 18,
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                driver['name'],
-                style: GoogleFonts.poppins(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              Text(
-                driver['car'],
-                style: GoogleFonts.poppins(
-                  fontSize: 12,
-                  color: _greyTextColor,
-                ),
-              ),
-            ],
-          ),
-        ),
-        Column(
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.star, size: 16, color: Colors.amber),
-                const SizedBox(width: 4),
-                Text(
-                  driver['rating'],
-                  style: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-            Text(
-              '${driver['trips']} trips',
-              style: GoogleFonts.poppins(
-                fontSize: 12,
-                color: _greyTextColor,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  void _showBookingConfirmation(BuildContext context, Map<String, dynamic> ride) {
-    showDialog(
+  // Méthodes utilitaires
+  Future<void> _selectDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+      initialDate: DateTime.now(),
+      firstDate: DateTime.now(),
+      lastDate: DateTime(DateTime.now().year + 1),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: _primaryColor,
+              onPrimary: Colors.white,
+              onSurface: _textColor,
+            ),
+            textButtonTheme: TextButtonThemeData(
+              style: TextButton.styleFrom(foregroundColor: _primaryColor),
+            ),
           ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: _primaryColor.withOpacity(0.1),
-                ),
-                child: Icon(
-                  Icons.check_circle_outline,
-                  size: 40,
-                  color: _primaryColor,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Confirm Booking',
-                style: GoogleFonts.poppins(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                '${ride['from']} to ${ride['to']}',
-                style: GoogleFonts.poppins(
-                  color: _greyTextColor,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                '${ride['date']} at ${ride['departureTime']}',
-                style: GoogleFonts.poppins(
-                  color: _greyTextColor,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Total Price:',
-                    style: GoogleFonts.poppins(
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  Text(
-                    ride['price'],
-                    style: GoogleFonts.poppins(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: _primaryColor,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        side: BorderSide(color: _borderColor),
-                      ),
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                      child: Text(
-                        'Cancel',
-                        style: GoogleFonts.poppins(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: _primaryColor,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                      ),
-                      onPressed: () {
-                        Navigator.pop(context);
-                        _showBookingSuccess(context, ride);
-                      },
-                      child: Text(
-                        'Confirm',
-                        style: GoogleFonts.poppins(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+          child: child!,
         );
       },
     );
+    if (picked != null) {
+      setState(() {
+        _dateController.text = DateFormat('dd/MM/yyyy').format(picked);
+      });
+    }
   }
 
-  void _showBookingSuccess(BuildContext context, Map<String, dynamic> ride) {
-    showDialog(
+  Future<void> _selectTime(BuildContext context) async {
+    final TimeOfDay? picked = await showTimePicker(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+      initialTime: TimeOfDay.now(),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: _primaryColor,
+              onPrimary: Colors.white,
+              onSurface: _textColor,
+            ),
           ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: _successColor.withOpacity(0.1),
-                ),
-                child: Icon(
-                  Icons.check_circle,
-                  size: 40,
-                  color: _successColor,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Booking Confirmed!',
-                style: GoogleFonts.poppins(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Your ride from ${ride['from']} to ${ride['to']} has been successfully booked.',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.poppins(
-                  color: _greyTextColor,
-                ),
-              ),
-              const SizedBox(height: 16),
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                  _showChatScreen(context, {
-                    'name': ride['driver']['name'],
-                    'avatar': ride['driver']['name'].substring(0, 1),
-                    'ride': '${ride['from']} to ${ride['to']}',
-                  });
-                },
-                child: Text(
-                  'Message Driver',
-                  style: GoogleFonts.poppins(
-                    color: _primaryColor,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _primaryColor,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                  ),
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                  child: Text(
-                    'OK',
-                    style: GoogleFonts.poppins(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+          child: child!,
         );
       },
     );
+    if (picked != null) {
+      setState(() {
+        _timeController.text = picked.format(context);
+      });
+    }
   }
 
-  void _showDriverProfileModal(BuildContext context, Map<String, dynamic> driver) {
+  // Méthodes de navigation et d'action
+  void _showNotifications() {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -2743,332 +2652,531 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context) {
         return Container(
           height: MediaQuery.of(context).size.height * 0.8,
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          decoration: BoxDecoration(
+            color: _cardColor,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(25)),
           ),
-          padding: const EdgeInsets.all(16),
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                Container(
-                  width: 40,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: 16),
-                  decoration: BoxDecoration(
-                    color: _greyTextColor.withOpacity(0.3),
-                    borderRadius: BorderRadius.circular(2),
+          child: Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(color: _greyTextColor.withOpacity(0.1)),
                   ),
                 ),
-                Container(
-                  width: 100,
-                  height: 100,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: _primaryColor.withOpacity(0.1),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    driver['name'].substring(0, 1),
-                    style: GoogleFonts.poppins(
-                      color: _primaryColor,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 36,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  driver['name'],
-                  style: GoogleFonts.poppins(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  driver['car'],
-                  style: GoogleFonts.poppins(
-                    color: _greyTextColor,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _buildDriverStat('Rating', driver['rating'], Icons.star, Colors.amber),
-                    const SizedBox(width: 24),
-                    _buildDriverStat('Distance', driver['distance'], Icons.location_on, _primaryColor),
-                    const SizedBox(width: 24),
-                    _buildDriverStat('ETA', driver['eta'], Icons.timer, _secondaryColor),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: _backgroundColor,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    children: [
-                      _buildDriverDetail('Phone', '+216 12 345 678', Icons.phone),
-                      const SizedBox(height: 12),
-                      _buildDriverDetail('Email', '${driver['name'].split(' ')[0].toLowerCase()}@example.com', Icons.email),
-                      const SizedBox(height: 12),
-                      _buildDriverDetail('Member since', 'Jan 2022', Icons.calendar_today),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _primaryColor,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
-                    onPressed: () {
-                      Navigator.pop(context);
-                      _showChatScreen(context, {
-                        'name': driver['name'],
-                        'avatar': driver['name'].substring(0, 1),
-                        'ride': 'Current location to destination',
-                      });
-                    },
-                    child: Text(
-                      'Message Driver',
+                    Text(
+                      "Notifications",
                       style: GoogleFonts.poppins(
-                        color: Colors.white,
+                        fontSize: 18,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: ListView.separated(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: 5,
+                  separatorBuilder:
+                      (context, index) => const Divider(height: 16),
+                  itemBuilder: (context, index) {
+                    final notifications = [
+                      {
+                        "title": "Nouveau trajet disponible",
+                        "message":
+                            "Un trajet de Tunis à Sousse correspond à votre recherche",
+                        "icon": Icons.directions_car,
+                        "color": _primaryColor,
+                        "time": "10 min",
+                      },
+                      {
+                        "title": "Rappel de trajet",
+                        "message":
+                            "Votre trajet vers Sfax est prévu dans 2 heures",
+                        "icon": Icons.access_time,
+                        "color": Colors.orange,
+                        "time": "1h",
+                      },
+                      {
+                        "title": "Paiement reçu",
+                        "message": "Votre paiement de 12 TND a été reçu",
+                        "icon": Icons.credit_card,
+                        "color": Colors.green,
+                        "time": "2h",
+                      },
+                      {
+                        "title": "Évaluation reçue",
+                        "message": "Ahmed vous a donné 5 étoiles",
+                        "icon": Icons.star,
+                        "color": Colors.amber,
+                        "time": "1j",
+                      },
+                      {
+                        "title": "Promotion spéciale",
+                        "message": "Réduction de 20% sur votre prochain trajet",
+                        "icon": Icons.local_offer,
+                        "color": Colors.red,
+                        "time": "2j",
+                      },
+                    ];
+                    final notification = notifications[index];
+                    return ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: (notification["color"] as Color).withOpacity(
+                            0.1,
+                          ),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          notification["icon"] as IconData,
+                          color: notification["color"] as Color,
+                        ),
+                      ),
+                      title: Text(
+                        notification["title"] as String,
+                        style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
+                      ),
+                      subtitle: Text(
+                        notification["message"] as String,
+                        style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          color: _greyTextColor,
+                        ),
+                      ),
+                      trailing: Text(
+                        notification["time"] as String,
+                        style: GoogleFonts.poppins(
+                          fontSize: 10,
+                          color: _greyTextColor,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(color: _greyTextColor.withOpacity(0.1)),
                   ),
                 ),
-                const SizedBox(height: 16),
-                TextButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                  child: Text(
-                    'Close',
-                    style: GoogleFonts.poppins(
-                      color: _primaryColor,
-                      fontWeight: FontWeight.w600,
+                child: SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: () {},
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      side: BorderSide(color: _primaryColor),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: Text(
+                      "Marquer tout comme lu",
+                      style: GoogleFonts.poppins(
+                        color: _primaryColor,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         );
       },
     );
   }
 
-  Widget _buildDriverStat(String label, String value, IconData icon, Color color) {
-    return Column(
-      children: [
-        Container(
-          width: 50,
-          height: 50,
+  void _showFilters() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return Container(
+          height: MediaQuery.of(context).size.height * 0.85,
           decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: color.withOpacity(0.1),
+            color: _cardColor,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(25)),
           ),
-          child: Icon(icon, size: 24, color: color),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          value,
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        Text(
-          label,
-          style: GoogleFonts.poppins(
-            fontSize: 12,
-            color: _greyTextColor,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildDriverDetail(String label, String value, IconData icon) {
-    return Row(
-      children: [
-        Icon(icon, size: 20, color: _greyTextColor),
-        const SizedBox(width: 12),
-        Text(
-          label,
-          style: GoogleFonts.poppins(
-            color: _greyTextColor,
-          ),
-        ),
-        const Spacer(),
-        Text(
-          value,
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ],
-    );
-  }
-
-  void _showChatScreen(BuildContext context, Map<String, dynamic> chat) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => Scaffold(
-          appBar: AppBar(
-            title: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  chat['name'],
-                  style: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                Text(
-                  chat['ride'],
-                  style: GoogleFonts.poppins(
-                    fontSize: 12,
-                  ),
-                ),
-              ],
-            ),
-            actions: [
-              IconButton(
-                icon: const Icon(Icons.more_vert),
-                onPressed: () {},
-              ),
-            ],
-          ),
-          body: Column(
+          child: Column(
             children: [
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.all(16),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(color: _greyTextColor.withOpacity(0.1)),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _buildChatBubble(
-                      isMe: false,
-                      message: 'Hi there! I\'m on my way.',
-                      time: '10:30 AM',
+                    Text(
+                      "Filtrer les trajets",
+                      style: GoogleFonts.poppins(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                    _buildChatBubble(
-                      isMe: true,
-                      message: 'Great! I\'ll be waiting at the pickup point.',
-                      time: '10:32 AM',
-                    ),
-                    _buildChatBubble(
-                      isMe: false,
-                      message: 'ETA is about 5 minutes.',
-                      time: '10:33 AM',
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.pop(context),
                     ),
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Date et heure",
+                        style: GoogleFonts.poppins(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () {},
+                              style: OutlinedButton.styleFrom(
+                                side: BorderSide(
+                                  color: _greyTextColor.withOpacity(0.3),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              child: Text(
+                                "Aujourd'hui",
+                                style: GoogleFonts.poppins(),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () {},
+                              style: OutlinedButton.styleFrom(
+                                side: BorderSide(
+                                  color: _greyTextColor.withOpacity(0.3),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              child: Text(
+                                "Demain",
+                                style: GoogleFonts.poppins(),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      OutlinedButton(
+                        onPressed: () => _selectDate(context),
+                        style: OutlinedButton.styleFrom(
+                          side: BorderSide(
+                            color: _greyTextColor.withOpacity(0.3),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.calendar_today, size: 18),
+                            const SizedBox(width: 8),
+                            Text(
+                              "Choisir une date",
+                              style: GoogleFonts.poppins(),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        "Heure de départ",
+                        style: GoogleFonts.poppins(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () => _selectTime(context),
+                              style: OutlinedButton.styleFrom(
+                                side: BorderSide(
+                                  color: _greyTextColor.withOpacity(0.3),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const Icon(Icons.access_time, size: 18),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    "Heure spécifique",
+                                    style: GoogleFonts.poppins(),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () {},
+                              style: OutlinedButton.styleFrom(
+                                side: BorderSide(
+                                  color: _greyTextColor.withOpacity(0.3),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              child: Text(
+                                "Plage horaire",
+                                style: GoogleFonts.poppins(),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        "Nombre de places",
+                        style: GoogleFonts.poppins(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: List.generate(4, (index) {
+                          final seats = index + 1;
+                          return ChoiceChip(
+                            label: Text("$seats place${seats > 1 ? 's' : ''}"),
+                            selected: seats == 2,
+                            onSelected: (selected) {},
+                            selectedColor: _primaryColor,
+                            labelStyle: GoogleFonts.poppins(
+                              color: seats == 2 ? Colors.white : _textColor,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          );
+                        }),
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        "Prix maximum",
+                        style: GoogleFonts.poppins(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Slider(
+                        value: 20,
+                        min: 5,
+                        max: 50,
+                        divisions: 9,
+                        label: "20 TND",
+                        onChanged: (value) {},
+                        activeColor: _primaryColor,
+                        inactiveColor: _primaryColor.withOpacity(0.2),
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            "5 TND",
+                            style: GoogleFonts.poppins(
+                              fontSize: 12,
+                              color: _greyTextColor,
+                            ),
+                          ),
+                          Text(
+                            "50 TND",
+                            style: GoogleFonts.poppins(
+                              fontSize: 12,
+                              color: _greyTextColor,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        "Options supplémentaires",
+                        style: GoogleFonts.poppins(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _buildFilterOption(
+                        icon: Icons.ac_unit,
+                        title: "Climatisation",
+                        controller: _acController,
+                      ),
+                      _buildFilterOption(
+                        icon: Icons.smoking_rooms,
+                        title: "Fumeur accepté",
+                        controller: _smokingController,
+                      ),
+                      _buildFilterOption(
+                        icon: Icons.pets,
+                        title: "Animaux acceptés",
+                        controller: _animalsController,
+                      ),
+                      _buildFilterOption(
+                        icon: Icons.work_outline,
+                        title: "Coffre à bagages",
+                        controller: _luggageController,
+                      ),
+                      const SizedBox(height: 30),
+                    ],
+                  ),
                 ),
+              ),
+              Container(
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
                   border: Border(
-                    top: BorderSide(
-                      color: _borderColor,
-                      width: 1,
-                    ),
+                    top: BorderSide(color: _greyTextColor.withOpacity(0.1)),
                   ),
                 ),
                 child: Row(
                   children: [
-                    IconButton(
-                      icon: const Icon(Icons.add),
-                      onPressed: () {},
-                    ),
                     Expanded(
-                      child: TextField(
-                        decoration: InputDecoration(
-                          hintText: 'Type a message...',
-                          hintStyle: GoogleFonts.poppins(),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(24),
-                            borderSide: BorderSide.none,
+                      child: OutlinedButton(
+                        onPressed: () {
+                          // Réinitialiser les filtres
+                          _acController.value = true;
+                          _smokingController.value = false;
+                          _animalsController.value = false;
+                          _luggageController.value = true;
+                          Navigator.pop(context);
+                        },
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          side: BorderSide(color: _primaryColor),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                          filled: true,
-                          fillColor: _backgroundColor,
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 12,
+                        ),
+                        child: Text(
+                          "Réinitialiser",
+                          style: GoogleFonts.poppins(
+                            color: _primaryColor,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
                     ),
-                    IconButton(
-                      icon: const Icon(Icons.send),
-                      onPressed: () {},
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () {
+                          Navigator.pop(context);
+                          // Appliquer les filtres
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _primaryColor,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: Text(
+                          "Appliquer",
+                          style: GoogleFonts.poppins(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),
               ),
             ],
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
-  Widget _buildChatBubble({required bool isMe, required String message, required String time}) {
-    return Align(
-      alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 12,
-        ),
-        decoration: BoxDecoration(
-          color: isMe ? _primaryColor : _backgroundColor,
-          borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(16),
-            topRight: const Radius.circular(16),
-            bottomLeft: isMe ? const Radius.circular(16) : Radius.zero,
-            bottomRight: isMe ? Radius.zero : const Radius.circular(16),
+  Widget _buildFilterOption({
+    required IconData icon,
+    required String title,
+    required ValueNotifier<bool> controller,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: _greyTextColor),
+          const SizedBox(width: 12),
+          Expanded(child: Text(title, style: GoogleFonts.poppins())),
+          AdvancedSwitch(
+            controller: controller,
+            activeColor: _primaryColor,
+            inactiveColor: _greyTextColor.withOpacity(0.3),
+            borderRadius: BorderRadius.circular(20),
+            width: 42,
+            height: 24,
           ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              message,
-              style: GoogleFonts.poppins(
-                color: isMe ? Colors.white : _textColor,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              time,
-              style: GoogleFonts.poppins(
-                fontSize: 10,
-                color: isMe ? Colors.white.withOpacity(0.7) : _greyTextColor,
-              ),
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }
 
-  void _showEditProfileModal(BuildContext context) {
+  void _offerRide() {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -3076,102 +3184,317 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context) {
         return Container(
           height: MediaQuery.of(context).size.height * 0.9,
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          decoration: BoxDecoration(
+            color: _cardColor,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(25)),
           ),
-          padding: const EdgeInsets.all(16),
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                Container(
-                  width: 40,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: 16),
-                  decoration: BoxDecoration(
-                    color: _greyTextColor.withOpacity(0.3),
-                    borderRadius: BorderRadius.circular(2),
+          child: Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(color: _greyTextColor.withOpacity(0.1)),
                   ),
                 ),
-                Text(
-                  'Edit Profile',
-                  style: GoogleFonts.poppins(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                Stack(
-                  alignment: Alignment.bottomRight,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Container(
-                      width: 100,
-                      height: 100,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: const LinearGradient(
-                          colors: [_primaryColor, _secondaryColor],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: const Icon(
-                        Icons.person,
-                        size: 50,
-                        color: Colors.white,
+                    Text(
+                      "Proposer un trajet",
+                      style: GoogleFonts.poppins(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                    Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: _primaryColor,
-                          width: 2,
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.camera_alt,
-                        size: 16,
-                        color: _primaryColor,
-                      ),
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.pop(context),
                     ),
                   ],
                 ),
-                const SizedBox(height: 24),
-                _buildProfileFormField('Full Name', 'John Doe'),
-                const SizedBox(height: 16),
-                _buildProfileFormField('Email', 'john.doe@example.com'),
-                const SizedBox(height: 16),
-                _buildProfileFormField('Phone', '+216 12 345 678'),
-                const SizedBox(height: 16),
-                _buildProfileFormField('Address', '123 Main St, Tunis'),
-                const SizedBox(height: 24),
-                SizedBox(
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Détails du trajet",
+                        style: GoogleFonts.poppins(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _departureController,
+                        decoration: InputDecoration(
+                          labelText: "Point de départ",
+                          labelStyle: GoogleFonts.poppins(),
+                          prefixIcon: const Icon(
+                            Icons.my_location,
+                            color: _primaryColor,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color: _greyTextColor.withOpacity(0.3),
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color: _greyTextColor.withOpacity(0.3),
+                            ),
+                          ),
+                          filled: true,
+                          fillColor: _greyTextColor.withOpacity(0.05),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _destinationController,
+                        decoration: InputDecoration(
+                          labelText: "Destination",
+                          labelStyle: GoogleFonts.poppins(),
+                          prefixIcon: const Icon(
+                            Icons.location_on,
+                            color: Colors.red,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color: _greyTextColor.withOpacity(0.3),
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color: _greyTextColor.withOpacity(0.3),
+                            ),
+                          ),
+                          filled: true,
+                          fillColor: _greyTextColor.withOpacity(0.05),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _dateController,
+                              readOnly: true,
+                              onTap: () => _selectDate(context),
+                              decoration: InputDecoration(
+                                labelText: "Date",
+                                labelStyle: GoogleFonts.poppins(),
+                                prefixIcon: const Icon(Icons.calendar_today),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: BorderSide(
+                                    color: _greyTextColor.withOpacity(0.3),
+                                  ),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: BorderSide(
+                                    color: _greyTextColor.withOpacity(0.3),
+                                  ),
+                                ),
+                                filled: true,
+                                fillColor: _greyTextColor.withOpacity(0.05),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: TextField(
+                              controller: _timeController,
+                              readOnly: true,
+                              onTap: () => _selectTime(context),
+                              decoration: InputDecoration(
+                                labelText: "Heure",
+                                labelStyle: GoogleFonts.poppins(),
+                                prefixIcon: const Icon(Icons.access_time),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: BorderSide(
+                                    color: _greyTextColor.withOpacity(0.3),
+                                  ),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: BorderSide(
+                                    color: _greyTextColor.withOpacity(0.3),
+                                  ),
+                                ),
+                                filled: true,
+                                fillColor: _greyTextColor.withOpacity(0.05),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        "Détails du véhicule",
+                        style: GoogleFonts.poppins(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _carModelController,
+                        decoration: InputDecoration(
+                          labelText: "Modèle de voiture",
+                          labelStyle: GoogleFonts.poppins(),
+                          prefixIcon: const Icon(Icons.directions_car),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color: _greyTextColor.withOpacity(0.3),
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color: _greyTextColor.withOpacity(0.3),
+                            ),
+                          ),
+                          filled: true,
+                          fillColor: _greyTextColor.withOpacity(0.05),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _seatsController,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          labelText: "Nombre de places disponibles",
+                          labelStyle: GoogleFonts.poppins(),
+                          prefixIcon: const Icon(Icons.people_outline),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color: _greyTextColor.withOpacity(0.3),
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color: _greyTextColor.withOpacity(0.3),
+                            ),
+                          ),
+                          filled: true,
+                          fillColor: _greyTextColor.withOpacity(0.05),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _priceController,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          labelText: "Prix par personne (TND)",
+                          labelStyle: GoogleFonts.poppins(),
+                          prefixIcon: const Icon(Icons.attach_money),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color: _greyTextColor.withOpacity(0.3),
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color: _greyTextColor.withOpacity(0.3),
+                            ),
+                          ),
+                          filled: true,
+                          fillColor: _greyTextColor.withOpacity(0.05),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        "Options",
+                        style: GoogleFonts.poppins(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _buildRideOption(
+                        icon: Icons.ac_unit,
+                        title: "Climatisation",
+                        controller: _acController,
+                      ),
+                      _buildRideOption(
+                        icon: Icons.smoking_rooms,
+                        title: "Fumeur accepté",
+                        controller: _smokingController,
+                      ),
+                      _buildRideOption(
+                        icon: Icons.pets,
+                        title: "Animaux acceptés",
+                        controller: _animalsController,
+                      ),
+                      _buildRideOption(
+                        icon: Icons.work_outline,
+                        title: "Coffre à bagages",
+                        controller: _luggageController,
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        maxLines: 3,
+                        decoration: InputDecoration(
+                          labelText: "Informations supplémentaires",
+                          labelStyle: GoogleFonts.poppins(),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color: _greyTextColor.withOpacity(0.3),
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color: _greyTextColor.withOpacity(0.3),
+                            ),
+                          ),
+                          filled: true,
+                          fillColor: _greyTextColor.withOpacity(0.05),
+                        ),
+                      ),
+                      const SizedBox(height: 30),
+                    ],
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(color: _greyTextColor.withOpacity(0.1)),
+                  ),
+                ),
+                child: SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      // Publier le trajet
+                    },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: _primaryColor,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
                     ),
-                    onPressed: () {
-                      Navigator.pop(context);
-                      _showProfileUpdatedSuccess(context);
-                    },
                     child: Text(
-                      'Save Changes',
+                      "Publier le trajet",
                       style: GoogleFonts.poppins(
                         color: Colors.white,
                         fontWeight: FontWeight.w600,
@@ -3179,194 +3502,244 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         );
       },
     );
   }
 
-  Widget _buildProfileFormField(String label, String initialValue) {
-    return TextFormField(
-      initialValue: initialValue,
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: GoogleFonts.poppins(),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: _borderColor),
-        ),
+  Widget _buildRideOption({
+    required IconData icon,
+    required String title,
+    required ValueNotifier<bool> controller,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: _greyTextColor),
+          const SizedBox(width: 12),
+          Expanded(child: Text(title, style: GoogleFonts.poppins())),
+          AdvancedSwitch(
+            controller: controller,
+            activeColor: _primaryColor,
+            inactiveColor: _greyTextColor.withOpacity(0.3),
+            borderRadius: BorderRadius.circular(20),
+            width: 42,
+            height: 24,
+          ),
+        ],
       ),
     );
   }
 
-  void _showProfileUpdatedSuccess(BuildContext context) {
+  void _openChat(String name, String avatar) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ChatScreen(name: name, avatar: avatar),
+      ),
+    );
+  }
+
+  void _navigateToPayments() {
+    Navigator.pop(context);
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const PaymentsScreen()),
+    );
+  }
+
+  void _navigateToRatings() {
+    Navigator.pop(context);
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const RatingsScreen()),
+    );
+  }
+
+  void _navigateToPromotions() {
+    Navigator.pop(context);
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const PromotionsScreen()),
+    );
+  }
+
+  void _navigateToHelp() {
+    Navigator.pop(context);
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const HelpScreen()),
+    );
+  }
+
+  void _navigateToSettings() {
+    Navigator.pop(context);
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const SettingsScreen()),
+    );
+  }
+
+  void _logout() {
+    Navigator.pop(context);
     showDialog(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: _successColor.withOpacity(0.1),
-                ),
-                child: Icon(
-                  Icons.check_circle,
-                  size: 40,
-                  color: _successColor,
-                ),
+      builder:
+          (context) => AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(15),
+            ),
+            title: Text(
+              "Déconnexion",
+              style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
+            ),
+            content: Text(
+              "Êtes-vous sûr de vouloir vous déconnecter de votre compte ?",
+              style: GoogleFonts.poppins(),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                style: TextButton.styleFrom(foregroundColor: _greyTextColor),
+                child: Text("Annuler", style: GoogleFonts.poppins()),
               ),
-              const SizedBox(height: 16),
-              Text(
-                'Profile Updated!',
-                style: GoogleFonts.poppins(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Your profile has been successfully updated.',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.poppins(
-                  color: _greyTextColor,
-                ),
-              ),
-              const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _primaryColor,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                  ),
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                  child: Text(
-                    'OK',
-                    style: GoogleFonts.poppins(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                  // Déconnexion et retour à l'écran de connexion
+                },
+                style: TextButton.styleFrom(foregroundColor: _errorColor),
+                child: Text(
+                  "Déconnexion",
+                  style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
                 ),
               ),
             ],
           ),
-        );
-      },
     );
   }
+}
 
-  void _showLogoutConfirmation(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: _dangerColor.withOpacity(0.1),
-                ),
-                child: Icon(
-                  Icons.logout,
-                  size: 40,
-                  color: _dangerColor,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Logout?',
-                style: GoogleFonts.poppins(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Are you sure you want to logout from your account?',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.poppins(
-                  color: _greyTextColor,
-                ),
-              ),
-              const SizedBox(height: 24),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        side: BorderSide(color: _borderColor),
-                      ),
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                      child: Text(
-                        'Cancel',
-                        style: GoogleFonts.poppins(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: _dangerColor,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                      ),
-                      onPressed: () {
-                        Navigator.pop(context);
-                        // Logique de déconnexion
-                      },
-                      child: Text(
-                        'Logout',
-                        style: GoogleFonts.poppins(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
+// Écrans supplémentaires
+class SearchRideScreen extends StatelessWidget {
+  const SearchRideScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(child: Text("Écran de recherche"));
+  }
+}
+
+class MyRidesScreen extends StatelessWidget {
+  const MyRidesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(child: Text("Écran de mes trajets"));
+  }
+}
+
+class MessagesScreen extends StatelessWidget {
+  const MessagesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(child: Text("Écran de messages"));
+  }
+}
+
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(child: Text("Écran de profil"));
+  }
+}
+
+class ChatScreen extends StatelessWidget {
+  final String name;
+  final String avatar;
+
+  const ChatScreen({super.key, required this.name, required this.avatar});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Row(
+          children: [
+            CircleAvatar(backgroundImage: NetworkImage(avatar)),
+            const SizedBox(width: 10),
+            Text(name),
+          ],
+        ),
+      ),
+      body: const Center(child: Text("Écran de chat")),
     );
   }
+}
 
-  void _showNotificationPanel() {
-    // Implémentation du panneau de notifications
+class PaymentsScreen extends StatelessWidget {
+  const PaymentsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text("Moyens de paiement")),
+      body: const Center(child: Text("Écran de paiements")),
+    );
+  }
+}
+
+class RatingsScreen extends StatelessWidget {
+  const RatingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text("Évaluations")),
+      body: const Center(child: Text("Écran d'évaluations")),
+    );
+  }
+}
+
+class PromotionsScreen extends StatelessWidget {
+  const PromotionsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text("Promotions")),
+      body: const Center(child: Text("Écran de promotions")),
+    );
+  }
+}
+
+class HelpScreen extends StatelessWidget {
+  const HelpScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text("Aide & FAQ")),
+      body: const Center(child: Text("Écran d'aide")),
+    );
+  }
+}
+
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text("Paramètres")),
+      body: const Center(child: Text("Écran de paramètres")),
+    );
   }
 }

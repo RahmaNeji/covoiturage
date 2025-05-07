@@ -277,43 +277,41 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   Widget _buildGoogleSignInButton() {
-  return SizedBox(
-    width: double.infinity,
-    child: OutlinedButton(
-      onPressed: () {
-        // Implémentez la connexion Google ici
-      },
-      style: OutlinedButton.styleFrom(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
-        minimumSize: const Size.fromHeight(50),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        side: const BorderSide(color: Color(0xFFB8B8B8), width: 1.5),
-        backgroundColor: Colors.white,
-        foregroundColor: _textColor,
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SizedBox(
-            width: 24,
-            height: 24,
-            child: CustomPaint(
-              painter: GoogleLogoPainter(size: 24),
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton(
+        onPressed: () {
+          // Implémentez la connexion Google ici
+        },
+        style: OutlinedButton.styleFrom(
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+          minimumSize: const Size.fromHeight(50),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          side: const BorderSide(color: Color(0xFFB8B8B8), width: 1.5),
+          backgroundColor: Colors.white,
+          foregroundColor: _textColor,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset(
+              'assets/logo_google.png',
+              width: 25,
+              height: 25,
             ),
-          ),
-          const SizedBox(width: 12),
-          Text(
-            "Sign in with Google",
-            style: GoogleFonts.poppins(
-              fontSize: 15,
-              fontWeight: FontWeight.w500,
+            const SizedBox(width: 12),
+            Text(
+              "Sign in with Google",
+              style: GoogleFonts.poppins(
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   Widget _buildSignUpPrompt() {
     return Center(
@@ -386,53 +384,4 @@ class _SignInScreenState extends State<SignInScreen> {
     borderRadius: BorderRadius.circular(8),
     borderSide: const BorderSide(color: _errorColor, width: 2),
   );
-}
-
-class GoogleLogoPainter extends CustomPainter {
-  final double size;
-
-  const GoogleLogoPainter({required this.size});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final bounds = Offset.zero & Size.square(this.size);
-    final center = bounds.center;
-    final arcThickness = this.size / 4.5;
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = arcThickness;
-
-    // Dessiner les arcs avec les couleurs officielles de Google
-    void drawArc(double startAngle, double sweepAngle, Color color) {
-      canvas.drawArc(
-        bounds,
-        startAngle,
-        sweepAngle,
-        false,
-        paint..color = color,
-      );
-    }
-
-    drawArc(3.5, 1.9, const Color(0xFFEA4335)); // Rouge Google
-    drawArc(2.5, 1.0, const Color(0xFFFBBC05)); // Jaune Google
-    drawArc(0.9, 1.6, const Color(0xFF34A853)); // Vert Google
-    drawArc(-0.18, 1.1, const Color(0xFF4285F4)); // Bleu Google
-
-    // Dessiner le rectangle bleu (optimisé)
-    canvas.drawRect(
-      Rect.fromLTRB(
-        center.dx,
-        center.dy - (arcThickness / 2),
-        bounds.centerRight.dx + (arcThickness / 2) - 4,
-        bounds.centerRight.dy + (arcThickness / 2),
-      ),
-      paint
-        ..color = const Color(0xFF4285F4)
-        ..style = PaintingStyle.fill
-        ..strokeWidth = 0, // Supprime les bordures parasites
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

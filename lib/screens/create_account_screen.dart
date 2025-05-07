@@ -345,8 +345,6 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
     );
   }
 
-  
-
   Widget _buildDividerWithText() {
     return Row(
       children: [
@@ -360,7 +358,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
     );
   }
 
-Widget _buildGoogleSignUpButton() {
+  Widget _buildGoogleSignUpButton() {
     return SizedBox(
       width: double.infinity,
       child: OutlinedButton(
@@ -368,13 +366,8 @@ Widget _buildGoogleSignUpButton() {
         style: OutlinedButton.styleFrom(
           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
           minimumSize: const Size.fromHeight(50),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
-          side: const BorderSide(
-            color: Color(0xFFB8B8B8),
-            width: 1.5,
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          side: const BorderSide(color: Color(0xFFB8B8B8), width: 1.5),
           backgroundColor: Colors.white,
           foregroundColor: _textColor,
         ),
@@ -382,13 +375,7 @@ Widget _buildGoogleSignUpButton() {
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(
-              width: 24,
-              height: 24,
-              child: CustomPaint(
-                painter: GoogleLogoPainter(size: 24, thickness: 5.0),
-              ),
-            ),
+            Image.asset('assets/logo_google.png', width: 25, height: 25),
             const SizedBox(width: 12),
             Text(
               "Sign up with Google",
@@ -501,50 +488,5 @@ Widget _buildGoogleSignUpButton() {
         ),
       );
     }
-  }
-}
-
-class GoogleLogoPainter extends CustomPainter {
-  final double size;
-  final double thickness;
-
-  GoogleLogoPainter({required this.size, this.thickness = 5.0});
-
-  @override
-  bool shouldRepaint(_) => true;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final length = this.size;
-    final bounds = Offset.zero & Size.square(length);
-    final center = bounds.center;
-    final arcThickness = length / 4.5;
-    final paint =
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = arcThickness;
-
-    void drawArc(double startAngle, double sweepAngle, Color color) {
-      final paint0 = paint..color = color;
-      canvas.drawArc(bounds, startAngle, sweepAngle, false, paint0);
-    }
-
-    drawArc(3.5, 1.9, Colors.red);
-    drawArc(2.5, 1.0, Colors.amber);
-    drawArc(0.9, 1.6, Colors.green.shade600);
-    drawArc(-0.18, 1.1, Colors.blue.shade600);
-
-    canvas.drawRect(
-      Rect.fromLTRB(
-        center.dx,
-        center.dy - (arcThickness / 2),
-        bounds.centerRight.dx + (arcThickness / 2) - 4,
-        bounds.centerRight.dy + (arcThickness / 2),
-      ),
-      paint
-        ..color = Colors.blue.shade600
-        ..style = PaintingStyle.fill
-        ..strokeWidth = 0,
-    );
   }
 }
