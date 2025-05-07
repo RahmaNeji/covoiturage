@@ -1,4 +1,4 @@
-import 'package:covoiturage_mobile/screens/splash_screen.dart';
+import 'package:covoiturage_mobile/features/splash/screens/splash_screen.dart';
 import 'package:flutter/material.dart';
 
 void main() => runApp(const CovoitXApp());

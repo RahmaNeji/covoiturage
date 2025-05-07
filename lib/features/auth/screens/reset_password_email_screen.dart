@@ -1,19 +1,19 @@
-import 'package:covoiturage_mobile/screens/verification_code_screen.dart';
-import 'package:covoiturage_mobile/screens/sign_in_screen.dart';
+import 'package:covoiturage_mobile/features/auth/screens/verification_code_screen.dart';
+import 'package:covoiturage_mobile/features/auth/screens/sign_in_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-class ResetPasswordPhoneScreen extends StatefulWidget {
+class ResetPasswordEmailScreen extends StatefulWidget {
   final bool isFromSignIn;
-  const ResetPasswordPhoneScreen({super.key, required this.isFromSignIn});
+  const ResetPasswordEmailScreen({super.key, required this.isFromSignIn});
 
   @override
-  State<ResetPasswordPhoneScreen> createState() =>
-      _ResetPasswordPhoneScreenState();
+  State<ResetPasswordEmailScreen> createState() =>
+      _ResetPasswordEmailScreenState();
 }
 
-class _ResetPasswordPhoneScreenState extends State<ResetPasswordPhoneScreen> {
-  final TextEditingController _phoneController = TextEditingController();
+class _ResetPasswordEmailScreenState extends State<ResetPasswordEmailScreen> {
+  final TextEditingController _emailController = TextEditingController();
 
   static const _primaryColor = Color(0xFF008955);
   static const _primaryLightColor = Color(0xFF008955);
@@ -23,7 +23,7 @@ class _ResetPasswordPhoneScreenState extends State<ResetPasswordPhoneScreen> {
 
   @override
   void dispose() {
-    _phoneController.dispose();
+    _emailController.dispose();
     super.dispose();
   }
 
@@ -42,7 +42,7 @@ class _ResetPasswordPhoneScreenState extends State<ResetPasswordPhoneScreen> {
             const SizedBox(height: 15),
             _buildDescriptionText(),
             const SizedBox(height: 30),
-            _buildPhoneField(),
+            _buildEmailField(),
             const SizedBox(height: 10),
             _buildRememberPasswordText(),
             const Spacer(),
@@ -78,61 +78,46 @@ class _ResetPasswordPhoneScreenState extends State<ResetPasswordPhoneScreen> {
 
   Widget _buildDescriptionText() {
     return Text(
-      "Please enter your phone number registered with your account. "
-      "We'll send you a code to reset your password.",
+      "Don't worry! Please enter the email registered with your account. "
+      "We'll send you a link to reset your password.",
       style: GoogleFonts.poppins(fontSize: 15, color: _greyTextColor),
     );
   }
 
-Widget _buildPhoneField() {
+Widget _buildEmailField() {
   return Container(
-    height: 60, // Changé de 55 à 60 pour matcher email
-    width: 350, // Ajouté pour matcher email
+    height: 60, // Changé de 55 à 60 pour matcher password
+    width: 350, // Ajouté pour matcher password
     decoration: BoxDecoration(
       border: Border.all(color: _borderColor, width: 1.5),
       borderRadius: BorderRadius.circular(10),
     ),
     child: Row(
       children: [
-        // Partie fixe +216
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 20), // Ajusté vertical padding
-          decoration: BoxDecoration(
-            color: Colors.grey[100],
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(10),
-              bottomLeft: Radius.circular(10),
-            ),
-          ),
-          child: Text(
-            '+216',
-            style: GoogleFonts.poppins(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: Colors.black,
-            ),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 14),
+          child: Icon(
+            Icons.email_outlined,
+            color: _primaryLightColor,
+            size: 19,
           ),
         ),
-        // Séparateur
-        Container(width: 1.5, height: 24, color: _borderColor), // Changé de 22 à 24
-        // Champ de saisie
         Expanded(
           child: TextFormField(
-            controller: _phoneController,
-            keyboardType: TextInputType.phone,
+            controller: _emailController,
+            keyboardType: TextInputType.emailAddress,
             style: GoogleFonts.poppins(
-              fontSize: 15, // Changé de 14 à 15
+              fontSize: 15,
               fontWeight: FontWeight.w500,
             ),
             decoration: InputDecoration(
-              hintText: '56 21 1919',
+              hintText: 'votre.email',
               hintStyle: GoogleFonts.poppins(
                 color: _greyTextColor,
                 fontSize: 13,
               ),
               contentPadding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 20, // Changé pour matcher email
+                vertical: 20, // Augmenté de 18 à 20 pour matcher password
               ),
               border: InputBorder.none,
               focusedBorder: InputBorder.none,
@@ -142,19 +127,31 @@ Widget _buildPhoneField() {
             ),
           ),
         ),
-        // Icône téléphone
-        const Padding(
-          padding: EdgeInsets.only(right: 14),
-          child: Icon(
-            Icons.phone_outlined,
-            color: _primaryLightColor,
-            size: 19,
+        Container(width: 1.5, height: 24, color: _borderColor), // Changé de 22 à 24
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: Colors.grey[100],
+            borderRadius: const BorderRadius.only(
+              topRight: Radius.circular(10),
+              bottomRight: Radius.circular(10),
+            ),
+          ),
+          child: Text(
+            '@gmail.com',
+            style: GoogleFonts.poppins(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: Colors.black,
+            ),
           ),
         ),
       ],
     ),
   );
 }
+
   Widget _buildRememberPasswordText() {
     return Center(
       child: GestureDetector(
@@ -189,7 +186,7 @@ Widget _buildPhoneField() {
       width: double.infinity,
       child: ElevatedButton(
         onPressed: () {
-          Navigator.push(
+          Navigator.pushReplacement(
             context,
             MaterialPageRoute(
               builder:
@@ -199,7 +196,7 @@ Widget _buildPhoneField() {
           );
         },
         style: ElevatedButton.styleFrom(
-          backgroundColor: _primaryColor,
+          backgroundColor: _primaryColor, // Même couleur que le premier bouton
           padding: const EdgeInsets.symmetric(vertical: 16),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),

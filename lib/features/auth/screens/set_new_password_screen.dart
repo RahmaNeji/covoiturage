@@ -1,4 +1,4 @@
-import 'package:covoiturage_mobile/screens/success_update_password_screen.dart';
+import 'package:covoiturage_mobile/features/auth/screens/success_update_password_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -17,7 +17,8 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
   bool _isConfirmPasswordInvalid = false;
 
   final TextEditingController _newPasswordController = TextEditingController();
-  final TextEditingController _confirmPasswordController = TextEditingController();
+  final TextEditingController _confirmPasswordController =
+      TextEditingController();
 
   static const _primaryColor = Color(0xFF008955);
   static const _primaryLightColor = Color(0xFF008955);
@@ -51,10 +52,21 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
               _buildDescriptionText(),
               const SizedBox(height: 30),
               _buildNewPasswordField(),
-              if (_isNewPasswordInvalid) _buildErrorText(_validatePassword(_newPasswordController.text, "New password") ?? ''),
+              if (_isNewPasswordInvalid)
+                _buildErrorText(
+                  _validatePassword(
+                        _newPasswordController.text,
+                        "New password",
+                      ) ??
+                      '',
+                ),
               const SizedBox(height: 15),
               _buildConfirmPasswordField(),
-              if (_isConfirmPasswordInvalid) _buildErrorText(_validateConfirmPassword(_confirmPasswordController.text) ?? ''),
+              if (_isConfirmPasswordInvalid)
+                _buildErrorText(
+                  _validateConfirmPassword(_confirmPasswordController.text) ??
+                      '',
+                ),
               const Spacer(),
               _buildUpdatePasswordButton(),
               const SizedBox(height: 40),
@@ -153,7 +165,11 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
               ),
             ),
           ),
-          Container(width: 1.5, height: 24, color: isInvalid ? _errorColor : _borderColor),
+          Container(
+            width: 1.5,
+            height: 24,
+            color: isInvalid ? _errorColor : _borderColor,
+          ),
           SizedBox(
             width: 60,
             child: IconButton(
@@ -176,10 +192,7 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
       padding: const EdgeInsets.only(left: 12, top: 4),
       child: Text(
         error,
-        style: GoogleFonts.poppins(
-          fontSize: 13,
-          color: _errorColor,
-        ),
+        style: GoogleFonts.poppins(fontSize: 13, color: _errorColor),
       ),
     );
   }
@@ -189,11 +202,13 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
       controller: _newPasswordController,
       obscureText: _obscureNewPassword,
       hintText: 'Enter new password',
-      onToggleVisibility: () => setState(() => _obscureNewPassword = !_obscureNewPassword),
+      onToggleVisibility:
+          () => setState(() => _obscureNewPassword = !_obscureNewPassword),
       isInvalid: _isNewPasswordInvalid,
       onChanged: (value) {
         setState(() {
-          _isNewPasswordInvalid = _validatePassword(value, "New password") != null;
+          _isNewPasswordInvalid =
+              _validatePassword(value, "New password") != null;
         });
       },
     );
@@ -204,7 +219,10 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
       controller: _confirmPasswordController,
       obscureText: _obscureConfirmPassword,
       hintText: 'Confirm new password',
-      onToggleVisibility: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
+      onToggleVisibility:
+          () => setState(
+            () => _obscureConfirmPassword = !_obscureConfirmPassword,
+          ),
       isInvalid: _isConfirmPasswordInvalid,
       onChanged: (value) {
         setState(() {
@@ -220,12 +238,19 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
       child: ElevatedButton(
         onPressed: () {
           setState(() {
-            _isNewPasswordInvalid = _validatePassword(_newPasswordController.text, "New password") != null;
-            _isConfirmPasswordInvalid = _validateConfirmPassword(_confirmPasswordController.text) != null;
+            _isNewPasswordInvalid =
+                _validatePassword(
+                  _newPasswordController.text,
+                  "New password",
+                ) !=
+                null;
+            _isConfirmPasswordInvalid =
+                _validateConfirmPassword(_confirmPasswordController.text) !=
+                null;
           });
 
           if (!_isNewPasswordInvalid && !_isConfirmPasswordInvalid) {
-            Navigator.push(
+            Navigator.pushReplacement(
               context,
               MaterialPageRoute(
                 builder: (context) => const SuccessUpdatePasswordScreen(),

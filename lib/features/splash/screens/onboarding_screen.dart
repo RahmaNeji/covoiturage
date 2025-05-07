@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:covoiturage_mobile/screens/welcome_screen.dart';
+import 'package:covoiturage_mobile/features/splash/screens/welcome_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';

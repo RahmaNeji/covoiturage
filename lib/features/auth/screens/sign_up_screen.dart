@@ -1,19 +1,19 @@
-import 'package:covoiturage_mobile/screens/verification_code_screen.dart';
-import 'package:covoiturage_mobile/screens/sign_in_screen.dart';
+import 'package:covoiturage_mobile/features/auth/screens/verification_code_screen.dart';
+import 'package:covoiturage_mobile/features/auth/screens/sign_in_screen.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'welcome_screen.dart';
+import '../../splash/screens/welcome_screen.dart';
 
-class CreateAccountScreen extends StatefulWidget {
-  const CreateAccountScreen({super.key});
+class SignUpScreen extends StatefulWidget {
+  const SignUpScreen({super.key});
 
   @override
-  State<CreateAccountScreen> createState() => _CreateAccountScreenState();
+  State<SignUpScreen> createState() => _SignUpScreenState();
 }
 
-class _CreateAccountScreenState extends State<CreateAccountScreen> {
+class _SignUpScreenState extends State<SignUpScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -407,7 +407,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
               recognizer:
                   TapGestureRecognizer()
                     ..onTap = () {
-                      Navigator.push(
+                      Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
                           builder: (context) => const SignInScreen(),
@@ -480,7 +480,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
     });
 
     if (isValid && !_isPhoneInvalid) {
-      Navigator.push(
+      Navigator.pushReplacement(
         context,
         MaterialPageRoute(
           builder:

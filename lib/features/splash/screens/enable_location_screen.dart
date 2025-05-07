@@ -1,6 +1,6 @@
+import 'package:covoiturage_mobile/core/widgets/app_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'home_screen.dart';
 
 class EnableLocationScreen extends StatefulWidget {
   const EnableLocationScreen({super.key});
@@ -29,16 +29,19 @@ class _EnableLocationScreenState extends State<EnableLocationScreen>
   }
 
   void _goToHome(BuildContext context) {
-    Navigator.push(
+    Navigator.pushReplacement(
       context,
       PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            const HomeScreen(),
+        pageBuilder:
+            (context, animation, secondaryAnimation) => const AppNavigation(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           var begin = const Offset(1.0, 0.0);
           var end = Offset.zero;
           var curve = Curves.easeInOut;
-          var tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+          var tween = Tween(
+            begin: begin,
+            end: end,
+          ).chain(CurveTween(curve: curve));
           var offsetAnimation = animation.drive(tween);
           return SlideTransition(position: offsetAnimation, child: child);
         },
@@ -54,14 +57,17 @@ class _EnableLocationScreenState extends State<EnableLocationScreen>
         children: [
           // Image de fond (carte)
           Image.asset('assets/carte.png', fit: BoxFit.cover),
-          
+
           // Contenu par-dessus
           SafeArea(
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 32,
+                  ),
                   decoration: BoxDecoration(
                     // ignore: deprecated_member_use
                     color: Colors.white.withOpacity(0.95),
@@ -81,7 +87,9 @@ class _EnableLocationScreenState extends State<EnableLocationScreen>
                       // Icône animée
                       ScaleTransition(
                         scale: CurvedAnimation(
-                            parent: _controller, curve: Curves.easeOutBack),
+                          parent: _controller,
+                          curve: Curves.easeOutBack,
+                        ),
                         child: Container(
                           padding: const EdgeInsets.all(20),
                           decoration: const BoxDecoration(
@@ -135,7 +143,10 @@ class _EnableLocationScreenState extends State<EnableLocationScreen>
                             ),
                             elevation: 5,
                             // ignore: deprecated_member_use
-                            shadowColor: const Color(0xFF008955).withOpacity(0.4),
+                            shadowColor: const Color(
+                              0xFF008955,
+                              // ignore: deprecated_member_use
+                            ).withOpacity(0.4),
                           ),
                           child: Text(
                             "Use My Location",

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'create_account_screen.dart'; // Assure-toi que ce fichier existe
-import 'sign_in_screen.dart'; // Assure-toi que ce fichier est bien créé
+import '../../auth/screens/sign_up_screen.dart'; // Assure-toi que ce fichier existe
+import '../../auth/screens/sign_in_screen.dart'; // Assure-toi que ce fichier est bien créé
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -72,10 +72,10 @@ class WelcomeScreen extends StatelessWidget {
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: () {
-                      Navigator.push(
+                      Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => const CreateAccountScreen(),
+                          builder: (context) => const SignUpScreen(),
                         ),
                       );
                     },
@@ -101,7 +101,7 @@ class WelcomeScreen extends StatelessWidget {
                   width: double.infinity,
                   child: OutlinedButton(
                     onPressed: () {
-                      Navigator.push(
+                      Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
                           builder: (context) => const SignInScreen(),

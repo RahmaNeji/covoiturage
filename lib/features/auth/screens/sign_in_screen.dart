@@ -1,11 +1,11 @@
-import 'package:covoiturage_mobile/screens/create_account_screen.dart';
-import 'package:covoiturage_mobile/screens/enable_location_screen.dart';
-import 'package:covoiturage_mobile/screens/forgot_password_screen.dart';
+import 'package:covoiturage_mobile/features/auth/screens/sign_up_screen.dart';
+import 'package:covoiturage_mobile/features/splash/screens/enable_location_screen.dart';
+import 'package:covoiturage_mobile/features/auth/screens/forgot_password_screen.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'welcome_screen.dart';
+import '../../splash/screens/welcome_screen.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
@@ -76,7 +76,7 @@ class _SignInScreenState extends State<SignInScreen> {
       leading: IconButton(
         icon: const Icon(Icons.arrow_back),
         onPressed: () {
-          Navigator.push(
+          Navigator.pushReplacement(
             context,
             MaterialPageRoute(builder: (context) => const WelcomeScreen()),
           );
@@ -209,7 +209,7 @@ class _SignInScreenState extends State<SignInScreen> {
         ),
         TextButton(
           onPressed: () {
-            Navigator.push(
+            Navigator.pushReplacement(
               context,
               MaterialPageRoute(
                 builder:
@@ -236,7 +236,7 @@ class _SignInScreenState extends State<SignInScreen> {
       child: ElevatedButton(
         onPressed: () {
           if (_formKey.currentState!.validate()) {
-            Navigator.push(
+            Navigator.pushReplacement(
               context,
               MaterialPageRoute(
                 builder: (context) => const EnableLocationScreen(),
@@ -294,11 +294,7 @@ class _SignInScreenState extends State<SignInScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Image.asset(
-              'assets/logo_google.png',
-              width: 25,
-              height: 25,
-            ),
+            Image.asset('assets/logo_google.png', width: 25, height: 25),
             const SizedBox(width: 12),
             Text(
               "Sign in with Google",
@@ -332,7 +328,7 @@ class _SignInScreenState extends State<SignInScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => const CreateAccountScreen(),
+                          builder: (context) => const SignUpScreen(),
                         ),
                       );
                     },

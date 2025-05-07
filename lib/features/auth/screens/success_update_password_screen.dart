@@ -1,5 +1,5 @@
-import 'package:covoiturage_mobile/screens/enable_location_screen.dart';
-import 'package:covoiturage_mobile/screens/sign_in_screen.dart';
+import 'package:covoiturage_mobile/features/splash/screens/enable_location_screen.dart';
+import 'package:covoiturage_mobile/features/auth/screens/sign_in_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -7,10 +7,12 @@ class SuccessUpdatePasswordScreen extends StatefulWidget {
   const SuccessUpdatePasswordScreen({super.key});
 
   @override
-  State<SuccessUpdatePasswordScreen> createState() => _SuccessUpdatePasswordScreenState();
+  State<SuccessUpdatePasswordScreen> createState() =>
+      _SuccessUpdatePasswordScreenState();
 }
 
-class _SuccessUpdatePasswordScreenState extends State<SuccessUpdatePasswordScreen>
+class _SuccessUpdatePasswordScreenState
+    extends State<SuccessUpdatePasswordScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
 
@@ -37,11 +39,7 @@ class _SuccessUpdatePasswordScreenState extends State<SuccessUpdatePasswordScree
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF008955),
-              Color(0xFFE6F4EE),
-              Colors.white,
-            ],
+            colors: [Color(0xFF008955), Color(0xFFE6F4EE), Colors.white],
           ),
         ),
         child: SafeArea(
@@ -49,7 +47,10 @@ class _SuccessUpdatePasswordScreenState extends State<SuccessUpdatePasswordScree
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 32,
+                ),
                 decoration: BoxDecoration(
                   // ignore: deprecated_member_use
                   color: Colors.white.withOpacity(0.95),
@@ -68,7 +69,10 @@ class _SuccessUpdatePasswordScreenState extends State<SuccessUpdatePasswordScree
                   children: [
                     // Icône animée
                     ScaleTransition(
-                      scale: CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
+                      scale: CurvedAnimation(
+                        parent: _controller,
+                        curve: Curves.easeOutBack,
+                      ),
                       child: Container(
                         padding: const EdgeInsets.all(20),
                         decoration: const BoxDecoration(
@@ -114,10 +118,11 @@ class _SuccessUpdatePasswordScreenState extends State<SuccessUpdatePasswordScree
                       width: double.infinity,
                       child: ElevatedButton(
                         onPressed: () {
-                          Navigator.push(
+                          Navigator.pushReplacement(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => const EnableLocationScreen(),
+                              builder:
+                                  (context) => const EnableLocationScreen(),
                             ),
                           );
                         },

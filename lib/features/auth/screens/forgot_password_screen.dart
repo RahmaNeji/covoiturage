@@ -1,6 +1,7 @@
-import 'package:covoiturage_mobile/screens/reset_password_phone_screen.dart';
-import 'package:covoiturage_mobile/screens/reset_password_email_screen.dart';
-import 'package:covoiturage_mobile/screens/sign_in_screen.dart';
+import 'package:covoiturage_mobile/core/constants/app_colors.dart';
+import 'package:covoiturage_mobile/features/auth/screens/reset_password_phone_screen.dart';
+import 'package:covoiturage_mobile/features/auth/screens/reset_password_email_screen.dart';
+import 'package:covoiturage_mobile/features/auth/screens/sign_in_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -16,8 +17,6 @@ class ForgotPasswordScreen extends StatefulWidget {
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   String? _selectedOption; // 'email' or 'phone'
 
-  static const _primaryColor = Color(0xFF008955);
-  static const _primaryLightColor = Color(0xFF1ADE31);
   static const _borderColor = Color(0xFFB8B8B8);
   static const _textColor = Colors.black87;
   static const _greyTextColor = Color(0xFF707070);
@@ -83,7 +82,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       child: SvgPicture.asset(
         'assets/logo_covoitX.svg',
         height: 80,
-        colorFilter: const ColorFilter.mode(_primaryLightColor, BlendMode.srcIn),
+        colorFilter: const ColorFilter.mode(
+          AppColors.primaryLightColor,
+          BlendMode.srcIn,
+        ),
       ),
     );
   }
@@ -92,10 +94,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     return Center(
       child: Text(
         "Forgot Password",
-        style: GoogleFonts.poppins(
-          fontSize: 24,
-          fontWeight: FontWeight.w600,
-        ),
+        style: GoogleFonts.poppins(fontSize: 24, fontWeight: FontWeight.w600),
       ),
     );
   }
@@ -104,10 +103,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     return Center(
       child: Text(
         "Select which contact details we should use to reset your password",
-        style: GoogleFonts.poppins(
-          fontSize: 15,
-          color: _greyTextColor,
-        ),
+        style: GoogleFonts.poppins(fontSize: 15, color: _greyTextColor),
         textAlign: TextAlign.left,
       ),
     );
@@ -129,7 +125,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           border: Border.all(
-            color: isSelected ? _primaryColor : _borderColor,
+            color: isSelected ? AppColors.primaryColor : _borderColor,
             width: 1.5,
           ),
           borderRadius: BorderRadius.circular(12),
@@ -139,7 +135,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           children: [
             CircleAvatar(
               radius: 22,
-              backgroundColor: _primaryColor,
+              backgroundColor: AppColors.primaryColor,
               child: Icon(icon, color: Colors.white),
             ),
             const SizedBox(width: 16),
@@ -171,22 +167,26 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   Future<void> _handleEmailOptionTap() async {
     setState(() => _selectedOption = 'email');
-    await Navigator.push(
+    await Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (context) => ResetPasswordEmailScreen(
-        isFromSignIn: widget.isFromSignIn,
-      )),
+      MaterialPageRoute(
+        builder:
+            (context) =>
+                ResetPasswordEmailScreen(isFromSignIn: widget.isFromSignIn),
+      ),
     );
     setState(() => _selectedOption = null);
   }
 
   Future<void> _handlePhoneOptionTap() async {
     setState(() => _selectedOption = 'phone');
-    await Navigator.push(
+    await Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (context) => ResetPasswordPhoneScreen(
-        isFromSignIn: widget.isFromSignIn,
-      )),
+      MaterialPageRoute(
+        builder:
+            (context) =>
+                ResetPasswordPhoneScreen(isFromSignIn: widget.isFromSignIn),
+      ),
     );
     setState(() => _selectedOption = null);
   }

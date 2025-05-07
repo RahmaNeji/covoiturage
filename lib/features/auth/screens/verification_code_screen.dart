@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'package:covoiturage_mobile/screens/set_new_password_screen.dart';
-import 'package:covoiturage_mobile/screens/success_verification_account_screen.dart';
+import 'package:covoiturage_mobile/features/auth/screens/set_new_password_screen.dart';
+import 'package:covoiturage_mobile/features/auth/screens/success_verification_account_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pinput/pinput.dart';
@@ -202,7 +202,7 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
       width: double.infinity,
       child: ElevatedButton(
         onPressed: () {
-          Navigator.push(
+          Navigator.pushReplacement(
             context,
             MaterialPageRoute(
               builder:

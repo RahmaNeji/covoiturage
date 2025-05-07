@@ -1,4 +1,4 @@
-import 'package:covoiturage_mobile/screens/enable_location_screen.dart';
+import 'package:covoiturage_mobile/features/splash/screens/enable_location_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
