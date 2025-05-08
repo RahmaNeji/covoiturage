@@ -62,6 +62,7 @@ class _MyRidesScreenState extends State<MyRidesScreen>
       ),
       body: TabBarView(
         controller: _tabController,
+        physics: NeverScrollableScrollPhysics(),  // Empêche le swipe
         children: [
           _buildUpcomingRides(),
           _buildPastRides(),

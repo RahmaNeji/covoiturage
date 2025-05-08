@@ -22,9 +22,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       appBar: AppAppbar(title: "Profil"),
       body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            const SizedBox(height: 20),
             Stack(
               alignment: Alignment.bottomRight,
               children: [

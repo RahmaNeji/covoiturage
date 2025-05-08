@@ -14,17 +14,18 @@ class AppNavigation extends StatefulWidget {
 
 class _AppNavigationState extends State<AppNavigation> {
   int _currentIndex = 0;
-
+  late final PageController _pageController;
   late final List<Widget> _screens;
 
   @override
   void initState() {
     super.initState();
+    _pageController = PageController(initialPage: _currentIndex);
     _screens = [
       HomeScreen(
         onTabChanged: _onTabChanged,
         onOfferRide: () {
-          // Add your logic for offering a ride here
+          // Logique pour proposer un trajet
         },
       ),
       const SearchRideScreen(),
@@ -34,22 +35,41 @@ class _AppNavigationState extends State<AppNavigation> {
     ];
   }
 
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
   void _onTabChanged(int index) {
-    setState(() {
-      _currentIndex = index;
-    });
+    if (index != _currentIndex) {
+      setState(() {
+        _currentIndex = index;
+      });
+      _pageController.jumpToPage(index); // Navigation instantanée
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: _screens[_currentIndex],
+      body: PageView.builder(
+        controller: _pageController,
+        itemCount: _screens.length,
+        physics: const BouncingScrollPhysics(), // permet le swipe fluide
+        onPageChanged: (index) {
+          setState(() {
+            _currentIndex = index;
+          });
+        },
+        itemBuilder: (context, index) => _screens[index],
+      ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
-        onTap: (index) => setState(() => _currentIndex = index),
+        onTap: _onTabChanged,
         type: BottomNavigationBarType.fixed,
-        selectedItemColor: const Color(0xFF008955), // _primaryColor
-        unselectedItemColor: const Color(0xFF9FA5C0), // _greyTextColor
+        selectedItemColor: const Color(0xFF008955),
+        unselectedItemColor: const Color(0xFF9FA5C0),
         selectedLabelStyle: const TextStyle(fontSize: 10),
         unselectedLabelStyle: const TextStyle(fontSize: 10),
         items: const [
@@ -58,14 +78,8 @@ class _AppNavigationState extends State<AppNavigation> {
             activeIcon: Icon(Icons.home),
             label: 'Accueil',
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.search),
-            label: 'Recherche',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.history),
-            label: 'Trajets',
-          ),
+          BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Recherche'),
+          BottomNavigationBarItem(icon: Icon(Icons.history), label: 'Trajets'),
           BottomNavigationBarItem(
             icon: Icon(Icons.message_outlined),
             activeIcon: Icon(Icons.message),
