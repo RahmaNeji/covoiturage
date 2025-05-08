@@ -1,3 +1,4 @@
+import 'package:covoiturage_mobile/core/widgets/app_appbar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -36,37 +37,36 @@ class _MyRidesScreenState extends State<MyRidesScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        centerTitle: true,
-        title: Text(
-          "Mes réservations",
-          style: GoogleFonts.poppins(
-            fontSize: 21,
-            fontWeight: FontWeight.w600,
-            color: Color(0xFF2E3E5C),
-          ),
-        ),
-        bottom: TabBar(
-          controller: _tabController,
-          labelColor: _primaryColor,
-          unselectedLabelColor: _greyTextColor,
-          indicatorColor: _primaryColor,
-          indicatorWeight: 3,
-          labelStyle: GoogleFonts.poppins(fontWeight: FontWeight.w500),
-          tabs: const [
-            Tab(text: "À venir"),
-            Tab(text: "Passés"),
-            Tab(text: "Annulés"),
-          ],
-        ),
-      ),
-      body: TabBarView(
-        controller: _tabController,
-        physics: NeverScrollableScrollPhysics(),  // Empêche le swipe
+      appBar: AppAppbar(title: "Mes réservations"),
+      body: Column(
         children: [
-          _buildUpcomingRides(),
-          _buildPastRides(),
-          _buildCancelledRides(),
+          Container(
+            color: Colors.white,
+            child: TabBar(
+              controller: _tabController,
+              labelColor: _primaryColor,
+              unselectedLabelColor: _greyTextColor,
+              indicatorColor: _primaryColor,
+              indicatorWeight: 3,
+              labelStyle: GoogleFonts.poppins(fontWeight: FontWeight.w500),
+              tabs: const [
+                Tab(text: "À venir"),
+                Tab(text: "Passés"),
+                Tab(text: "Annulés"),
+              ],
+            ),
+          ),
+          Expanded(
+            child: TabBarView(
+              controller: _tabController,
+              physics: NeverScrollableScrollPhysics(),  // Empêche le swipe
+              children: [
+                _buildUpcomingRides(),
+                _buildPastRides(),
+                _buildCancelledRides(),
+              ],
+            ),
+          ),
         ],
       ),
     );

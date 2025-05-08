@@ -22,7 +22,7 @@ class _SignInScreenState extends State<SignInScreen> {
   bool _rememberMe = false;
 
   static const _primaryColor = Color(0xFF008955);
-  static const _primaryLightColor = Color(0xFF1ADE31);
+  static const _primaryLightColor = Color(0xFF00C853);
   static const _borderColor = Color(0xFFB8B8B8);
   static const _hintTextColor = Color(0xFFA0A0A0);
   static const _errorColor = Colors.red;

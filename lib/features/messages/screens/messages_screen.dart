@@ -1,3 +1,4 @@
+import 'package:covoiturage_mobile/core/constants/app_colors.dart';
 import 'package:covoiturage_mobile/core/widgets/app_appbar.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -11,11 +12,6 @@ class MessagesScreen extends StatefulWidget {
 }
 
 class _MessagesScreenState extends State<MessagesScreen> {
-  // Couleurs de l'application
-  static const _primaryColor = Color(0xFF008955);
-  static const _greyTextColor = Color(0xFF9FA5C0);
-  static const _cardColor = Colors.white;
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -33,12 +29,12 @@ class _MessagesScreenState extends State<MessagesScreen> {
                   // ignore: deprecated_member_use
                   borderSide: BorderSide(
                     // ignore: deprecated_member_use
-                    color: _greyTextColor.withOpacity(0.3),
+                    color: AppColors.greyTextColor.withOpacity(0.3),
                   ),
                 ),
                 filled: true,
                 // ignore: deprecated_member_use
-                fillColor: _greyTextColor.withOpacity(0.05),
+                fillColor: AppColors.greyTextColor.withOpacity(0.05),
               ),
             ),
           ),
@@ -89,7 +85,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                 return Container(
                   margin: const EdgeInsets.only(bottom: 12),
                   decoration: BoxDecoration(
-                    color: _cardColor,
+                    color: AppColors.cardColor,
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(
@@ -103,7 +99,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                   child: ListTile(
                     leading: badges.Badge(
                       badgeStyle: const badges.BadgeStyle(
-                        badgeColor: _primaryColor,
+                        badgeColor: AppColors.primaryColor,
                         padding: EdgeInsets.all(5),
                       ),
                       position: badges.BadgePosition.bottomEnd(
@@ -131,7 +127,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                       message["message"] as String,
                       style: GoogleFonts.poppins(
                         fontSize: 12,
-                        color: _greyTextColor,
+                        color: AppColors.greyTextColor,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -144,7 +140,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                           message["time"] as String,
                           style: GoogleFonts.poppins(
                             fontSize: 10,
-                            color: _greyTextColor,
+                            color: AppColors.greyTextColor,
                           ),
                         ),
                         if (message["unread"] as bool)
@@ -152,7 +148,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                             width: 10,
                             height: 10,
                             decoration: const BoxDecoration(
-                              color: _primaryColor,
+                              color: AppColors.primaryColor,
                               shape: BoxShape.circle,
                             ),
                           ),
