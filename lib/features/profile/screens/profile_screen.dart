@@ -20,7 +20,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppAppbar(title: "Profil"),
+      appBar: AppAppbar(title: "Profil", actions: [],),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(

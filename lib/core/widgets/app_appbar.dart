@@ -1,18 +1,16 @@
+import 'package:covoiturage_mobile/core/constants/app_colors.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:badges/badges.dart' as badges;
 
 class AppAppbar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final VoidCallback? onActionPressed;
-  final Color _primaryColor = const Color(0xFF00C853); // Couleur verte de votre logo
-  //final Color _errorColor = const Color(0xFFF44336); // Couleur rouge pour le badge
   
   const AppAppbar({
     super.key, 
     required this.title,
-    this.onActionPressed,
+    this.onActionPressed, required List<IconButton> actions,
   });
 
   @override
@@ -29,10 +27,10 @@ class AppAppbar extends StatelessWidget implements PreferredSizeWidget {
           children: [
             SvgPicture.asset(
               'assets/logo_covoitX.svg',
-              height: 36,
+              height: 40,
               colorFilter: const ColorFilter.mode(
                 Color(0xFF00C853), 
-                BlendMode.srcIn
+                BlendMode.srcIn,
               ),
             ),
             const SizedBox(width: 4),
@@ -42,7 +40,7 @@ class AppAppbar extends StatelessWidget implements PreferredSizeWidget {
       title: Text(
         title,
         style: GoogleFonts.poppins(
-          fontSize: 18,
+          fontSize: 17,
           fontWeight: FontWeight.w600,
           color: const Color(0xFF2E3E5C),
           letterSpacing: 0.2,
@@ -51,32 +49,49 @@ class AppAppbar extends StatelessWidget implements PreferredSizeWidget {
       centerTitle: true,
       actions: [
         Padding(
-          padding: const EdgeInsets.only(right: 12.0),
-          child: IconButton(
-            icon: badges.Badge(
-              badgeStyle: const badges.BadgeStyle(
-                badgeColor: Color(0xFFF44336),
-                padding: EdgeInsets.all(5),
-              ),
-              badgeContent: const Text(
-                '3',
-                style: TextStyle(color: Colors.white, fontSize: 10),
-              ),
-              position: badges.BadgePosition.topEnd(top: -5, end: -5),
-              child: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  // ignore: deprecated_member_use
-                  color: _primaryColor.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(10),
+          padding: const EdgeInsets.only(right: 16.0),
+          child: GestureDetector(
+            onTap: onActionPressed ?? () {},
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    // ignore: deprecated_member_use
+                    color: AppColors.primaryLightColor.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(
+                    Icons.notifications_outlined,
+                    color: Color(0xFF008955),
+                    size: 24,
+                  ),
                 ),
-                child: Icon(
-                  Icons.notifications_outlined,
-                  color: Color(0xFF008955),
+                Positioned(
+                  top: -4,
+                  right: -4,
+                  child: Container(
+                    width: 17,
+                    height: 17,
+                    decoration: const BoxDecoration(
+                      color: Colors.red,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Center(
+                      child: Text(
+                        '3',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
-            onPressed: onActionPressed ?? () {},
           ),
         ),
       ],

@@ -15,7 +15,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppAppbar(title: "Messages"),
+      appBar: AppAppbar(title: "Messages", actions: [],),
       body: Column(
         children: [
           Padding(

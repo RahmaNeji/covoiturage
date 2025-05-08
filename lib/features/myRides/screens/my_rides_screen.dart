@@ -37,7 +37,7 @@ class _MyRidesScreenState extends State<MyRidesScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppAppbar(title: "Mes réservations"),
+      appBar: AppAppbar(title: "Mes réservations", actions: [],),
       body: Column(
         children: [
           Container(

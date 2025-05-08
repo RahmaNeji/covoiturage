@@ -50,7 +50,7 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppAppbar(title: "Rechercher un trajet"),
+      appBar: AppAppbar(title: "Recherche", actions: [],),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -258,7 +258,7 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
             ),
             child: Center(
               child: Text(
-                "Rechercher des trajets",
+                "Rechercher un trajet",
                 style: GoogleFonts.poppins(
                   color: Colors.white,
                   fontWeight: FontWeight.w600,

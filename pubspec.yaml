@@ -51,6 +51,7 @@ dependencies:
   intl: ^0.20.2
   liquid_progress_indicator_v2: ^0.5.0
   flutter_rating_bar: ^4.0.1
+  curved_navigation_bar: ^1.0.6
 
 dev_dependencies:
   flutter_test:

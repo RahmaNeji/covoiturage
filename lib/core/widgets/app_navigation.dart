@@ -65,6 +65,7 @@ class _AppNavigationState extends State<AppNavigation> {
         itemBuilder: (context, index) => _screens[index],
       ),
       bottomNavigationBar: BottomNavigationBar(
+        backgroundColor: Colors.white,
         currentIndex: _currentIndex,
         onTap: _onTabChanged,
         type: BottomNavigationBarType.fixed,

@@ -25,7 +25,7 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppAppbar(title: "Accueil"),
+      appBar: AppAppbar(title: "Accueil", actions: [],),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
