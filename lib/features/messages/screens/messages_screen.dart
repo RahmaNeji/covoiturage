@@ -34,7 +34,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                 ),
                 filled: true,
                 // ignore: deprecated_member_use
-                fillColor: AppColors.greyTextColor.withOpacity(0.05),
+                fillColor: Colors.white,
               ),
             ),
           ),

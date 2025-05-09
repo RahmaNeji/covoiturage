@@ -4,6 +4,7 @@ import 'package:covoiturage_mobile/features/search/screens/search_ride_screen.da
 import 'package:covoiturage_mobile/features/myRides/screens/my_rides_screen.dart';
 import 'package:covoiturage_mobile/features/messages/screens/messages_screen.dart';
 import 'package:covoiturage_mobile/features/profile/screens/profile_screen.dart';
+import 'package:covoiturage_mobile/core/widgets/bottom_navigation_bar.dart'; // Importez votre custom bar
 
 class AppNavigation extends StatefulWidget {
   const AppNavigation({super.key});
@@ -46,7 +47,7 @@ class _AppNavigationState extends State<AppNavigation> {
       setState(() {
         _currentIndex = index;
       });
-      _pageController.jumpToPage(index); // Navigation instantanée
+      _pageController.jumpToPage(index);
     }
   }
 
@@ -56,7 +57,7 @@ class _AppNavigationState extends State<AppNavigation> {
       body: PageView.builder(
         controller: _pageController,
         itemCount: _screens.length,
-        physics: const BouncingScrollPhysics(), // permet le swipe fluide
+        physics: const BouncingScrollPhysics(),
         onPageChanged: (index) {
           setState(() {
             _currentIndex = index;
@@ -64,34 +65,11 @@ class _AppNavigationState extends State<AppNavigation> {
         },
         itemBuilder: (context, index) => _screens[index],
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        backgroundColor: Colors.white,
+      bottomNavigationBar: CustomBottomNavigationBar(
         currentIndex: _currentIndex,
         onTap: _onTabChanged,
-        type: BottomNavigationBarType.fixed,
-        selectedItemColor: const Color(0xFF008955),
-        unselectedItemColor: const Color(0xFF9FA5C0),
-        selectedLabelStyle: const TextStyle(fontSize: 10),
-        unselectedLabelStyle: const TextStyle(fontSize: 10),
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
-            activeIcon: Icon(Icons.home),
-            label: 'Accueil',
-          ),
-          BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Recherche'),
-          BottomNavigationBarItem(icon: Icon(Icons.history), label: 'Trajets'),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.message_outlined),
-            activeIcon: Icon(Icons.message),
-            label: 'Messages',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline),
-            activeIcon: Icon(Icons.person),
-            label: 'Profil',
-          ),
-        ],
+        messageCount: 3, // Vous pouvez passer le nombre de messages non lus ici
+        unreadMessagesCount: 0, // Ajoutez ici le nombre de messages non lus
       ),
     );
   }
