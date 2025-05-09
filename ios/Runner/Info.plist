@@ -45,5 +45,12 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<!-- Ajoutez ces deux lignes pour la localisation -->
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>Cette application a besoin d'accéder à votre position pour afficher les trajets de covoiturage</string>
+    
+    <!-- Si vous avez besoin d'accès en background (optionnel) -->
+    <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+    <string>Cette application a besoin d'un accès continu à votre position pour les fonctionnalités de covoiturage en temps réel</string>
 </dict>
 </plist>

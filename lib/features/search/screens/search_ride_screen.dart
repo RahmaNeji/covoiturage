@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_advanced_switch/flutter_advanced_switch.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:geocoding/geocoding.dart';
 
 class SearchRideScreen extends StatefulWidget {
   const SearchRideScreen({super.key});
@@ -21,6 +24,14 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
   final _animalsController = ValueNotifier<bool>(false);
   final _luggageController = ValueNotifier<bool>(true);
 
+  // Variables pour Google Maps
+  late GoogleMapController mapController;
+  final LatLng _initialPosition = const LatLng(36.8065, 10.1815); // Tunis par défaut
+  final Set<Marker> _markers = {};
+  Position? _currentPosition;
+  bool _showMap = false;
+  bool _isLoading = false;
+
   // Couleurs de l'application
   static const _primaryColor = Color(0xFF008955);
   static const _greyTextColor = Color(0xFF9FA5C0);
@@ -32,6 +43,7 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
     super.initState();
     _dateController.text = DateFormat('dd/MM/yyyy').format(DateTime.now());
     _timeController.text = DateFormat('HH:mm').format(DateTime.now());
+    _getCurrentLocation();
   }
 
   @override
@@ -47,23 +59,336 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
     super.dispose();
   }
 
+  Future<void> _getCurrentLocation() async {
+    setState(() => _isLoading = true);
+    
+    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      setState(() => _isLoading = false);
+      return;
+    }
+
+    LocationPermission permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        setState(() => _isLoading = false);
+        return;
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+      setState(() => _isLoading = false);
+      return;
+    }
+
+    try {
+      Position position = await Geolocator.getCurrentPosition();
+      setState(() {
+        _currentPosition = position;
+        _isLoading = false;
+      });
+      
+      if (_departureController.text.isEmpty) {
+        List<Placemark> placemarks = await placemarkFromCoordinates(
+          position.latitude, 
+          position.longitude
+        );
+        if (placemarks.isNotEmpty) {
+          Placemark place = placemarks.first;
+          _departureController.text = "${place.name}, ${place.locality}";
+        }
+      }
+    } catch (e) {
+      setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _searchPlace(bool isDeparture) async {
+    final text = isDeparture 
+      ? _departureController.text 
+      : _destinationController.text;
+    
+    if (text.isEmpty) return;
+
+    setState(() => _isLoading = true);
+    
+    try {
+      List<Location> locations = await locationFromAddress(text);
+      if (locations.isNotEmpty) {
+        final location = locations.first;
+        final latLng = LatLng(location.latitude, location.longitude);
+        
+        setState(() {
+          _markers.clear();
+          _markers.add(Marker(
+            markerId: MarkerId(isDeparture ? 'departure' : 'destination'),
+            position: latLng,
+            infoWindow: InfoWindow(
+              title: isDeparture ? 'Départ' : 'Destination',
+              snippet: text,
+            ),
+          ));
+          
+          mapController.animateCamera(CameraUpdate.newLatLngZoom(latLng, 14));
+          _showMap = true;
+        });
+      }
+    } catch (e) {
+      // ignore: use_build_context_synchronously
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Lieu non trouvé: $text')),
+      );
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
+
+  Widget _buildSearchField(TextEditingController controller, IconData icon, Color iconColor, String hintText, bool isDeparture) {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            color: iconColor.withOpacity(0.1),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(icon, color: iconColor, size: 20),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: TextField(
+            controller: controller,
+            decoration: InputDecoration(
+              hintText: hintText,
+              hintStyle: GoogleFonts.poppins(color: _greyTextColor),
+              border: InputBorder.none,
+              contentPadding: const EdgeInsets.symmetric(vertical: 12),
+            ),
+            style: GoogleFonts.poppins(fontSize: 14),
+            onSubmitted: (_) => _searchPlace(isDeparture),
+          ),
+        ),
+        if (controller.text.isNotEmpty)
+          IconButton(
+            icon: const Icon(Icons.close, size: 18, color: _greyTextColor),
+            onPressed: () {
+              controller.clear();
+              setState(() {});
+            },
+          ),
+        IconButton(
+          icon: Icon(Icons.map, size: 20, color: _primaryColor),
+          onPressed: () => _showMapDialog(isDeparture),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _showMapDialog(bool isDeparture) async {
+    final controller = isDeparture 
+      ? _departureController 
+      : _destinationController;
+    final initialText = controller.text;
+    final searchController = TextEditingController(text: initialText);
+    
+    await showDialog(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) {
+          return AlertDialog(
+            insetPadding: const EdgeInsets.all(16),
+            contentPadding: const EdgeInsets.all(0),
+            content: SizedBox(
+              width: MediaQuery.of(context).size.width,
+              height: MediaQuery.of(context).size.height * 0.7,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: TextField(
+                      controller: searchController,
+                      decoration: InputDecoration(
+                        hintText: isDeparture ? 'Rechercher un départ' : 'Rechercher une destination',
+                        prefixIcon: const Icon(Icons.search),
+                        suffixIcon: IconButton(
+                          icon: const Icon(Icons.close),
+                          onPressed: () => Navigator.pop(context),
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      onSubmitted: (value) async {
+                        if (value.isNotEmpty) {
+                          try {
+                            List<Location> locations = await locationFromAddress(value);
+                            if (locations.isNotEmpty) {
+                              final location = locations.first;
+                              final latLng = LatLng(location.latitude, location.longitude);
+                              mapController.animateCamera(CameraUpdate.newLatLngZoom(latLng, 14));
+                              
+                              setState(() {
+                                _markers.clear();
+                                _markers.add(Marker(
+                                  markerId: MarkerId(isDeparture ? 'departure' : 'destination'),
+                                  position: latLng,
+                                  infoWindow: InfoWindow(
+                                    title: isDeparture ? 'Départ' : 'Destination',
+                                    snippet: value,
+                                  ),
+                                ));
+                              });
+                            }
+                          } catch (e) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('Lieu non trouvé')),
+                            );
+                          }
+                        }
+                      },
+                    ),
+                  ),
+                  Expanded(
+                    child: GoogleMap(
+                      initialCameraPosition: CameraPosition(
+                        target: _currentPosition != null
+                          ? LatLng(_currentPosition!.latitude, _currentPosition!.longitude)
+                          : _initialPosition,
+                        zoom: 14,
+                      ),
+                      markers: _markers,
+                      myLocationEnabled: true,
+                      myLocationButtonEnabled: true,
+                      onMapCreated: (controller) {
+                        mapController = controller;
+                      },
+                      onTap: (latLng) async {
+                        List<Placemark> placemarks = await placemarkFromCoordinates(
+                          latLng.latitude, 
+                          latLng.longitude
+                        );
+                        
+                        if (placemarks.isNotEmpty) {
+                          Placemark place = placemarks.first;
+                          final address = "${place.name}, ${place.locality}";
+                          
+                          setState(() {
+                            searchController.text = address;
+                            _markers.clear();
+                            _markers.add(Marker(
+                              markerId: MarkerId(isDeparture ? 'departure' : 'destination'),
+                              position: latLng,
+                              infoWindow: InfoWindow(
+                                title: isDeparture ? 'Départ' : 'Destination',
+                                snippet: address,
+                              ),
+                            ));
+                          });
+                          
+                          mapController.animateCamera(CameraUpdate.newLatLng(latLng));
+                        }
+                      },
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.pop(context),
+                            child: const Text('Annuler'),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: _primaryColor,
+                            ),
+                            onPressed: () {
+                              if (searchController.text.isNotEmpty) {
+                                controller.text = searchController.text;
+                                Navigator.pop(context);
+                                _searchPlace(isDeparture);
+                              }
+                            },
+                            child: const Text('Confirmer'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppAppbar(title: "Recherche", actions: [],),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildSearchBar(),
-            const SizedBox(height: 20),
-            _buildQuickAccessButtons(),
-            const SizedBox(height: 20),
-            _buildPopularDestinations(),
-            const SizedBox(height: 20),
-            _buildRecentRides(),
-          ],
+      appBar: AppAppbar(title: "Recherche", actions: []),
+      body: Stack(
+        children: [
+          SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildSearchBar(),
+                const SizedBox(height: 20),
+                if (_showMap) _buildMapPreview(),
+                if (_showMap) const SizedBox(height: 20),
+                _buildQuickAccessButtons(),
+                const SizedBox(height: 20),
+                _buildPopularDestinations(),
+                const SizedBox(height: 20),
+                _buildRecentRides(),
+              ],
+            ),
+          ),
+          if (_isLoading)
+            const Center(child: CircularProgressIndicator()),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMapPreview() {
+    return Container(
+      height: 200,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(15),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 10,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(15),
+        child: GoogleMap(
+          initialCameraPosition: CameraPosition(
+            target: _markers.isNotEmpty 
+              ? _markers.first.position 
+              : (_currentPosition != null
+                ? LatLng(_currentPosition!.latitude, _currentPosition!.longitude)
+                : _initialPosition),
+            zoom: 12,
+          ),
+          markers: _markers,
+          myLocationEnabled: true,
+          zoomControlsEnabled: false,
+          onMapCreated: (controller) {
+            mapController = controller;
+          },
         ),
       ),
     );
@@ -76,7 +401,6 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
         borderRadius: BorderRadius.circular(15),
         boxShadow: [
           BoxShadow(
-            // ignore: deprecated_member_use
             color: Colors.black.withOpacity(0.05),
             blurRadius: 15,
             offset: const Offset(0, 5),
@@ -87,86 +411,22 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    // ignore: deprecated_member_use
-                    color: _primaryColor.withOpacity(0.1),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.my_location,
-                    color: _primaryColor,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: TextField(
-                    controller: _departureController,
-                    decoration: InputDecoration(
-                      hintText: "Départ",
-                      hintStyle: GoogleFonts.poppins(color: _greyTextColor),
-                      border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                    style: GoogleFonts.poppins(fontSize: 14),
-                  ),
-                ),
-                if (_departureController.text.isNotEmpty)
-                  IconButton(
-                    icon: const Icon(
-                      Icons.close,
-                      size: 18,
-                      color: _greyTextColor,
-                    ),
-                    onPressed: () => _departureController.clear(),
-                  ),
-              ],
+            child: _buildSearchField(
+              _departureController,
+              Icons.my_location,
+              _primaryColor,
+              "Départ",
+              true,
             ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    // ignore: deprecated_member_use
-                    color: Colors.red.withOpacity(0.1),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.location_on_outlined,
-                    color: Colors.red,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: TextField(
-                    controller: _destinationController,
-                    decoration: InputDecoration(
-                      hintText: "Destination",
-                      hintStyle: GoogleFonts.poppins(color: _greyTextColor),
-                      border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                    style: GoogleFonts.poppins(fontSize: 14),
-                  ),
-                ),
-                if (_destinationController.text.isNotEmpty)
-                  IconButton(
-                    icon: const Icon(
-                      Icons.close,
-                      size: 18,
-                      color: _greyTextColor,
-                    ),
-                    onPressed: () => _destinationController.clear(),
-                  ),
-              ],
+            child: _buildSearchField(
+              _destinationController,
+              Icons.location_on_outlined,
+              Colors.red,
+              "Destination",
+              false,
             ),
           ),
           const Divider(height: 1, thickness: 1),
@@ -177,7 +437,6 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
                 Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    // ignore: deprecated_member_use
                     color: _greyTextColor.withOpacity(0.1),
                     shape: BoxShape.circle,
                   ),
@@ -204,7 +463,6 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
                 Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    // ignore: deprecated_member_use
                     color: _greyTextColor.withOpacity(0.1),
                     shape: BoxShape.circle,
                   ),
@@ -231,7 +489,6 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
                   icon: Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      // ignore: deprecated_member_use
                       color: _primaryColor.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -330,7 +587,6 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              // ignore: deprecated_member_use
               color: isActive ? color.withOpacity(0.2) : color.withOpacity(0.1),
               shape: BoxShape.circle,
               border: isActive ? Border.all(color: color, width: 2) : null,
@@ -387,27 +643,23 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
             children: [
               _buildDestinationCard(
                 city: "Tunis",
-                image:
-                    "https://images.unsplash.com/photo-1581539250439-c96689b516dd",
+                image: "https://images.unsplash.com/photo-1581539250439-c96689b516dd",
                 rides: "124 trajets",
                 isPopular: true,
               ),
               _buildDestinationCard(
                 city: "Sousse",
-                image:
-                    "https://images.unsplash.com/photo-1604357209793-fca5dca89f4c",
+                image: "https://images.unsplash.com/photo-1604357209793-fca5dca89f4c",
                 rides: "89 trajets",
               ),
               _buildDestinationCard(
                 city: "Sfax",
-                image:
-                    "https://images.unsplash.com/photo-1601584115197-04ecc0da31d8",
+                image: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d8",
                 rides: "76 trajets",
               ),
               _buildDestinationCard(
                 city: "Djerba",
-                image:
-                    "https://images.unsplash.com/photo-1571896349842-33c89424de2d",
+                image: "https://images.unsplash.com/photo-1571896349842-33c89424de2d",
                 rides: "52 trajets",
                 isPopular: true,
               ),
@@ -439,7 +691,6 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
               gradient: LinearGradient(
                 begin: Alignment.bottomCenter,
                 end: Alignment.topCenter,
-                // ignore: deprecated_member_use
                 colors: [Colors.black.withOpacity(0.7), Colors.transparent],
               ),
             ),
@@ -461,7 +712,6 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
                   Text(
                     rides,
                     style: GoogleFonts.poppins(
-                      // ignore: deprecated_member_use
                       color: Colors.white.withOpacity(0.9),
                       fontSize: 12,
                     ),
@@ -586,7 +836,6 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
         borderRadius: BorderRadius.circular(15),
         boxShadow: [
           BoxShadow(
-            // ignore: deprecated_member_use
             color: Colors.black.withOpacity(0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
@@ -821,7 +1070,6 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   border: Border(
-                    // ignore: deprecated_member_use
                     bottom: BorderSide(color: _greyTextColor.withOpacity(0.1)),
                   ),
                 ),
@@ -863,7 +1111,6 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
                               onPressed: () {},
                               style: OutlinedButton.styleFrom(
                                 side: BorderSide(
-                                  // ignore: deprecated_member_use
                                   color: _greyTextColor.withOpacity(0.3),
                                 ),
                                 padding: const EdgeInsets.symmetric(
@@ -885,7 +1132,6 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
                               onPressed: () {},
                               style: OutlinedButton.styleFrom(
                                 side: BorderSide(
-                                  // ignore: deprecated_member_use
                                   color: _greyTextColor.withOpacity(0.3),
                                 ),
                                 padding: const EdgeInsets.symmetric(
@@ -908,7 +1154,6 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
                         onPressed: () => _selectDate(context),
                         style: OutlinedButton.styleFrom(
                           side: BorderSide(
-                            // ignore: deprecated_member_use
                             color: _greyTextColor.withOpacity(0.3),
                           ),
                           padding: const EdgeInsets.symmetric(vertical: 12),
@@ -944,7 +1189,6 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
                               onPressed: () => _selectTime(context),
                               style: OutlinedButton.styleFrom(
                                 side: BorderSide(
-                                  // ignore: deprecated_member_use
                                   color: _greyTextColor.withOpacity(0.3),
                                 ),
                                 padding: const EdgeInsets.symmetric(
@@ -973,7 +1217,6 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
                               onPressed: () {},
                               style: OutlinedButton.styleFrom(
                                 side: BorderSide(
-                                  // ignore: deprecated_member_use
                                   color: _greyTextColor.withOpacity(0.3),
                                 ),
                                 padding: const EdgeInsets.symmetric(
@@ -1036,7 +1279,6 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
                         label: "20 TND",
                         onChanged: (value) {},
                         activeColor: _primaryColor,
-                        // ignore: deprecated_member_use
                         inactiveColor: _primaryColor.withOpacity(0.2),
                       ),
                       Row(
@@ -1096,17 +1338,14 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   border: Border(
-                    // ignore: deprecated_member_use
                     top: BorderSide(color: _greyTextColor.withOpacity(0.1)),
                   ),
                 ),
                 child: Row(
-                  // Move the child parameter to the Container itself
                   children: [
                     Expanded(
                       child: OutlinedButton(
                         onPressed: () {
-                          // Réinitialiser les filtres
                           _acController.value = true;
                           _smokingController.value = false;
                           _animalsController.value = false;
@@ -1134,7 +1373,6 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
                       child: ElevatedButton(
                         onPressed: () {
                           Navigator.pop(context);
-                          // Appliquer les filtres
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: _primaryColor,
@@ -1177,7 +1415,6 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
           AdvancedSwitch(
             controller: controller,
             activeColor: _primaryColor,
-            // ignore: deprecated_member_use
             inactiveColor: _greyTextColor.withOpacity(0.3),
             borderRadius: BorderRadius.circular(20),
             width: 42,
