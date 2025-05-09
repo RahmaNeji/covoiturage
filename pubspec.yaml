@@ -52,6 +52,9 @@ dependencies:
   liquid_progress_indicator_v2: ^0.5.0
   flutter_rating_bar: ^4.0.1
   curved_navigation_bar: ^1.0.6
+  google_api_headers: ^4.4.5
+  geolocator: ^14.0.0
+  geocoding: ^3.0.0
 
 dev_dependencies:
   flutter_test:

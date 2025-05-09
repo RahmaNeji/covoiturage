@@ -68,8 +68,7 @@ class _AppNavigationState extends State<AppNavigation> {
       bottomNavigationBar: CustomBottomNavigationBar(
         currentIndex: _currentIndex,
         onTap: _onTabChanged,
-        messageCount: 3, // Vous pouvez passer le nombre de messages non lus ici
-        unreadMessagesCount: 0, // Ajoutez ici le nombre de messages non lus
+        unreadMessagesCount: 1, 
       ),
     );
   }
