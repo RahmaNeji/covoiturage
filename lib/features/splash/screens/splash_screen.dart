@@ -1,8 +1,6 @@
-// ignore_for_file: use_build_context_synchronously
-
 import 'package:covoiturage_mobile/features/splash/screens/onboarding_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -18,39 +16,29 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(milliseconds: 7000), _navigateToNext);
+    _navigateAfterDelay();
+  }
+
+  Future<void> _navigateAfterDelay() async {
+    await Future.delayed(const Duration(seconds: 10));
+    if (mounted) _navigateToNext();
   }
 
   void _navigateToNext() {
-    if (_hasNavigated || !mounted) return;
+    if (_hasNavigated) return;
     _hasNavigated = true;
-    Navigator.of(context).pushReplacement(_createRoute());
-  }
-
-  // Custom route transition
-  Route _createRoute() {
-    return PageRouteBuilder(
-      pageBuilder:
-          (context, animation, secondaryAnimation) => const OnboardingScreen(),
-      transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        return SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(1, 0),
-            end: Offset.zero,
-          ).animate(animation),
-          child: child,
-        );
-      },
-      transitionDuration: const Duration(milliseconds: 1000),
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (context) => const OnboardingScreen()),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: _navigateToNext,
-      child: Scaffold(
-        body: Container(
+    return Scaffold(
+      body: GestureDetector(
+        onTap: _navigateToNext,
+        child: Container(
           width: double.infinity,
           height: double.infinity,
           decoration: const BoxDecoration(
@@ -64,10 +52,18 @@ class _SplashScreenState extends State<SplashScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const SizedBox(height: 30),
-                SvgPicture.asset('assets/logo_covoitX.svg', height: 150),
-                SvgPicture.asset('assets/map_tunisia.svg'),
-                const SizedBox(height: 10),
+                const SizedBox(height: 20),
+                SvgPicture.asset(
+                  'assets/logo_covoitX.svg',
+                  height: 150,
+                  semanticsLabel: 'CovoitX Logo',
+                ),
+                SvgPicture.asset(
+                  'assets/map_tunisia.svg',
+                  width: MediaQuery.of(context).size.width * 0.5,
+                  semanticsLabel: 'Tunisia Map',
+                ),
+                const SizedBox(height: 20),
                 Text(
                   'CovoitX is the smartest way to\nmove around in your country',
                   textAlign: TextAlign.center,
@@ -75,6 +71,7 @@ class _SplashScreenState extends State<SplashScreen> {
                     fontSize: 18,
                     fontWeight: FontWeight.w400,
                     color: Colors.white,
+                    height: 1.5,
                   ),
                 ),
                 const Spacer(),
@@ -82,7 +79,7 @@ class _SplashScreenState extends State<SplashScreen> {
                   'Ride Smart, Ride Fast, Pay Less',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(
-                    fontSize: 15,
+                    fontSize: 16,
                     fontWeight: FontWeight.w600,
                     color: Colors.white,
                   ),
