@@ -1,4 +1,4 @@
-import 'package:covoiturage_mobile/features/splash/screens/enable_location_screen.dart';
+import 'package:covoiturage_mobile/core/widgets/app_navigation.dart';
 import 'package:covoiturage_mobile/features/auth/screens/sign_in_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -122,7 +122,7 @@ class _SuccessUpdatePasswordScreenState
                             context,
                             MaterialPageRoute(
                               builder:
-                                  (context) => const EnableLocationScreen(),
+                                  (context) => const AppNavigation(),
                             ),
                           );
                         },

@@ -26,7 +26,6 @@ class _AppNavigationState extends State<AppNavigation> {
       HomeScreen(
         onTabChanged: _onTabChanged,
         onOfferRide: () {
-          // Logique pour proposer un trajet
         },
       ),
       const SearchRideScreen(),

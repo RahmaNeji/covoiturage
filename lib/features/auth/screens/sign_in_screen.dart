@@ -1,5 +1,5 @@
+import 'package:covoiturage_mobile/core/widgets/app_navigation.dart';
 import 'package:covoiturage_mobile/features/auth/screens/sign_up_screen.dart';
-import 'package:covoiturage_mobile/features/splash/screens/enable_location_screen.dart';
 import 'package:covoiturage_mobile/features/auth/screens/forgot_password_screen.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -255,7 +255,7 @@ class _SignInScreenState extends State<SignInScreen> {
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(
-                builder: (context) => const EnableLocationScreen(),
+                builder: (context) => const AppNavigation(),
               ),
             );
           }

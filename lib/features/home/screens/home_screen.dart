@@ -2,7 +2,7 @@ import 'package:covoiturage_mobile/core/widgets/app_appbar.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   final Function(int) onTabChanged;
   final Function() onOfferRide;
 
@@ -12,7 +12,15 @@ class HomeScreen extends StatelessWidget {
     required this.onOfferRide,
   });
 
-  // Couleurs de l'application
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  bool _locationDialogShown = false;
+
+  // App colors
   static const _primaryColor = Color(0xFF008955);
   static const _primaryLightColor = Color(0xFF1ADE31);
   static const _secondaryColor = Color(0xFFFFA726);
@@ -20,12 +28,147 @@ class HomeScreen extends StatelessWidget {
   static const _greyTextColor = Color(0xFF9FA5C0);
   static const _cardColor = Colors.white;
   static const _successColor = Color(0xFF4CAF50);
-  static const _errorColor = Color(0xFFF44336); // Define the error color
+  static const _errorColor = Color(0xFFF44336);
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    )..forward();
+    
+    // Show location dialog after the first frame is rendered
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_locationDialogShown) {
+        _showLocationDialog();
+        _locationDialogShown = true;
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _showLocationDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          insetPadding: const EdgeInsets.all(24),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Animated icon
+                ScaleTransition(
+                  scale: CurvedAnimation(
+                    parent: _controller,
+                    curve: Curves.easeOutBack,
+                  ),
+                  child: Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Color(0xFFE5F8F0),
+                    ),
+                    child: const Icon(
+                      Icons.my_location_outlined,
+                      color: Color(0xFF008955),
+                      size: 50,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                // Title
+                Text(
+                  "Activer votre localisation",
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.poppins(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF008955),
+                    height: 1.3,
+                  ),
+                ),
+                const SizedBox(height: 10),
+
+                // Description
+                Text(
+                  "Activez votre localisation pour découvrir les demandes de trajet autour de vous et améliorer votre expérience de covoiturage.",
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.poppins(
+                    fontSize: 15,
+                    color: Colors.grey[700],
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                // "Use my location" button
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      // Here you would typically request location permissions
+                      // For example:
+                      // _requestLocationPermission();
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF008955),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      elevation: 5,
+                      shadowColor: const Color(0xFF008955).withOpacity(0.4),
+                    ),
+                    child: Text(
+                      "Utiliser ma localisation",
+                      style: GoogleFonts.poppins(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+
+                // "Skip for now" link
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(
+                    "Passer pour l'instant",
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xFF008955),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppAppbar(title: "Accueil", actions: [],),
+      appBar: AppAppbar(title: "Accueil", actions: []),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -97,9 +240,7 @@ class HomeScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: InkWell(
-                  onTap:
-                      () =>
-                          onTabChanged(1), // Navigue vers l'écran de recherche
+                  onTap: () => widget.onTabChanged(1),
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(
@@ -126,11 +267,10 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: InkWell(
-                  onTap: onOfferRide,
+                  onTap: widget.onOfferRide,
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(
-                      // ignore: deprecated_member_use
                       color: Colors.white.withOpacity(0.2),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: Colors.white, width: 1),
@@ -222,7 +362,6 @@ class HomeScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            // ignore: deprecated_member_use
             color: Colors.black.withOpacity(0.05),
             blurRadius: 10,
             offset: const Offset(0, 5),
@@ -234,7 +373,6 @@ class HomeScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              // ignore: deprecated_member_use
               color: color.withOpacity(0.1),
               shape: BoxShape.circle,
             ),
@@ -274,7 +412,7 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
             TextButton(
-              onPressed: () => onTabChanged(2), // Navigue vers "Mes trajets"
+              onPressed: () => widget.onTabChanged(2),
               child: Text(
                 "Voir tous",
                 style: GoogleFonts.poppins(
@@ -329,7 +467,6 @@ class HomeScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            // ignore: deprecated_member_use
             color: Colors.black.withOpacity(0.05),
             blurRadius: 10,
             offset: const Offset(0, 5),
@@ -352,12 +489,9 @@ class HomeScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color:
-                      isDriver
-                          // ignore: deprecated_member_use
-                          ? _secondaryColor.withOpacity(0.1)
-                          // ignore: deprecated_member_use
-                          : _primaryColor.withOpacity(0.1),
+                  color: isDriver
+                      ? _secondaryColor.withOpacity(0.1)
+                      : _primaryColor.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
@@ -380,7 +514,6 @@ class HomeScreen extends StatelessWidget {
                   Container(
                     width: 1,
                     height: 30,
-                    // ignore: deprecated_member_use
                     color: _greyTextColor.withOpacity(0.5),
                   ),
                   const Icon(Icons.location_on, color: _errorColor, size: 14),
@@ -552,7 +685,6 @@ class HomeScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            // ignore: deprecated_member_use
             color: Colors.black.withOpacity(0.05),
             blurRadius: 10,
             offset: const Offset(0, 5),
@@ -638,7 +770,6 @@ class HomeScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      // ignore: deprecated_member_use
                       color: Colors.white.withOpacity(0.2),
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -669,7 +800,6 @@ class HomeScreen extends StatelessWidget {
                 "Valable jusqu'au 30 mai 2025",
                 style: GoogleFonts.poppins(
                   fontSize: 12,
-                  // ignore: deprecated_member_use
                   color: Colors.white.withOpacity(0.8),
                 ),
               ),

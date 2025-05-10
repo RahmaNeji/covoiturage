@@ -1,4 +1,4 @@
-import 'package:covoiturage_mobile/features/splash/screens/enable_location_screen.dart';
+import 'package:covoiturage_mobile/core/widgets/app_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -124,7 +124,7 @@ class _SuccessVerificationAccountScreenState extends State<SuccessVerificationAc
                           Navigator.pushAndRemoveUntil(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => const EnableLocationScreen(),
+                              builder: (context) => const AppNavigation(),
                             ),
                             (route) => false,
                           );

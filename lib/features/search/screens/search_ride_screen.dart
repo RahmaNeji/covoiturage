@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter_polyline_points/flutter_polyline_points.dart';
@@ -29,6 +31,8 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
   final PolylinePoints polylinePoints = PolylinePoints();
   bool _isLoading = true;
   bool _showSearchForm = false;
+  // ignore: unused_field
+  double _currentZoom = 12;
 
   @override
   void initState() {
@@ -71,9 +75,7 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
     if (query.isEmpty) return;
 
     try {
-      List<Location> locations = await locationFromAddress(
-        query,
-      );
+      List<Location> locations = await locationFromAddress(query);
       
       if (locations.isNotEmpty) {
         LatLng position = LatLng(locations.first.latitude, locations.first.longitude);
@@ -127,7 +129,7 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
 
     PolylineResult result = await polylinePoints.getRouteBetweenCoordinates(
       request: PolylineRequest(
-        mode: TravelMode.driving, // Specify the travel mode
+        mode: TravelMode.driving,
         origin: PointLatLng(_departurePosition!.latitude, _departurePosition!.longitude),
         destination: PointLatLng(_destinationPosition!.latitude, _destinationPosition!.longitude),
       ),
@@ -147,7 +149,7 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
         ));
       });
 
-      // Ajuster la caméra pour afficher l'ensemble du trajet
+      // Adjust camera to show the entire route
       LatLngBounds bounds = _boundsFromLatLngList([
         _departurePosition!,
         _destinationPosition!,
@@ -193,6 +195,12 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
     }
   }
 
+  void _onCameraMove(CameraPosition position) {
+    setState(() {
+      _currentZoom = position.zoom;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -202,7 +210,7 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
       ),
       body: Stack(
         children: [
-          // Carte Google Maps
+          // Google Map
           _isLoading
               ? const Center(child: CircularProgressIndicator())
               : GoogleMap(
@@ -219,9 +227,15 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
                   myLocationButtonEnabled: false,
                   compassEnabled: true,
                   zoomControlsEnabled: false,
+                  onCameraMove: _onCameraMove,
+                  gestureRecognizers: <Factory<OneSequenceGestureRecognizer>>{
+                    Factory<OneSequenceGestureRecognizer>(
+                      () => EagerGestureRecognizer(),
+                    ),
+                  },
                 ),
           
-          // Formulaire de recherche
+          // Search form
           Positioned(
             top: 10,
             left: 0,
@@ -232,7 +246,56 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
             ),
           ),
           
-          // Bouton de recherche étendu
+          // Zoom controls
+          Positioned(
+            right: 16,
+            bottom: 120,
+            child: Column(
+              children: [
+                FloatingActionButton(
+                  heroTag: 'zoomIn',
+                  mini: true,
+                  onPressed: () {
+                    _mapController.animateCamera(
+                      CameraUpdate.zoomIn(),
+                    );
+                  },
+                  child: const Icon(Icons.add),
+                ),
+                const SizedBox(height: 10),
+                FloatingActionButton(
+                  heroTag: 'zoomOut',
+                  mini: true,
+                  onPressed: () {
+                    _mapController.animateCamera(
+                      CameraUpdate.zoomOut(),
+                    );
+                  },
+                  child: const Icon(Icons.remove),
+                ),
+              ],
+            ),
+          ),
+          
+          // Current location button
+          Positioned(
+            right: 16,
+            bottom: 60,
+            child: FloatingActionButton(
+              heroTag: 'myLocation',
+              mini: true,
+              onPressed: () {
+                if (_currentPosition != null) {
+                  _mapController.animateCamera(
+                    CameraUpdate.newLatLngZoom(_currentPosition!, 15),
+                  );
+                }
+              },
+              child: const Icon(Icons.my_location),
+            ),
+          ),
+          
+          // Expanded search button
           if (!_showSearchForm)
             Positioned(
               bottom: 20,
@@ -331,7 +394,7 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
                 ],
               ),
               const SizedBox(height: 10),
-              // Champ Départ
+              // Departure field
               _buildLocationField(
                 controller: _departureController,
                 label: 'Départ',
@@ -339,7 +402,7 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
                 onChanged: (value) => _searchLocation(value, true),
               ),
               const SizedBox(height: 10),
-              // Champ Destination
+              // Destination field
               _buildLocationField(
                 controller: _destinationController,
                 label: 'Destination',
@@ -347,7 +410,7 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
                 onChanged: (value) => _searchLocation(value, false),
               ),
               const SizedBox(height: 10),
-              // Date et Passagers
+              // Date and Passengers
               Row(
                 children: [
                   Expanded(
@@ -360,7 +423,7 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
                 ],
               ),
               const SizedBox(height: 20),
-              // Bouton de recherche
+              // Search button
               SizedBox(
                 width: double.infinity,
                 height: 50,
@@ -372,9 +435,8 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
                     ),
                   ),
                   onPressed: () {
-                    // Action de recherche
                     if (_departurePosition != null && _destinationPosition != null) {
-                      // Naviguer vers les résultats
+                      // Navigate to results
                     }
                   },
                   child: Text(
