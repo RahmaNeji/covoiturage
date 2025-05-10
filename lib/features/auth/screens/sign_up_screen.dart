@@ -4,7 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../../splash/screens/welcome_screen.dart';
+import 'package:covoiturage_mobile/features/splash/screens/welcome_screen.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -39,7 +39,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       backgroundColor: Colors.white,
       appBar: _buildAppBar(),
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: const EdgeInsets.symmetric(horizontal: 21),
         child: SingleChildScrollView(
           child: Form(
             key: _formKey,
@@ -90,11 +90,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 ),
                 const SizedBox(height: 20),
                 _buildSignUpButton(),
-                const SizedBox(height: 20),
+                const SizedBox(height: 15),
                 _buildDividerWithText(),
-                const SizedBox(height: 20),
+                const SizedBox(height: 15),
                 _buildGoogleSignUpButton(),
-                const SizedBox(height: 20),
+                const SizedBox(height: 15),
                 _buildSignInPrompt(),
                 const SizedBox(height: 30),
               ],
@@ -151,7 +151,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
         style: GoogleFonts.poppins(fontSize: 16, color: _greyTextColor),
         children: [
           const TextSpan(
-            text: "Let's get started! Enter your phone number\nto create your ",
+            text: "Let's get started! Please enter your details to set up your ",
           ),
           TextSpan(
             text: "CovoitX",

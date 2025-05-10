@@ -56,6 +56,10 @@ dependencies:
   geolocator: ^14.0.0
   geocoding: ^3.0.0
   shimmer: ^3.0.0
+  iconsax_flutter: ^1.0.0
+  http: ^1.4.0
+  flutter_typeahead: ^5.2.0
+  flutter_google_maps_webservices: ^1.1.1
 
 dev_dependencies:
   flutter_test:

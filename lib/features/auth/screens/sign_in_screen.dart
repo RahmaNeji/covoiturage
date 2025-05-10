@@ -35,7 +35,7 @@ class _SignInScreenState extends State<SignInScreen> {
       backgroundColor: Colors.white,
       appBar: _buildAppBar(),
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: const EdgeInsets.symmetric(horizontal: 21),
         child: SingleChildScrollView(
           child: Form(
             key: _formKey,
@@ -51,9 +51,8 @@ class _SignInScreenState extends State<SignInScreen> {
                 _buildEmailField(),
                 const SizedBox(height: 15),
                 _buildPasswordField(),
-                const SizedBox(height: 10),
                 _buildRememberMeAndForgotPassword(),
-                const SizedBox(height: 10),
+                const SizedBox(height: 20),
                 _buildSignInButton(),
                 const SizedBox(height: 20),
                 _buildDividerWithText(),
@@ -340,16 +339,16 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   String? _validateEmail(String? value) {
-    if (value == null || value.isEmpty) return "Email is required";
-    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w]{2,4}$').hasMatch(value)) {
-      return "Enter a valid email";
-    }
+    // if (value == null || value.isEmpty) return "Email is required";
+    // if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w]{2,4}$').hasMatch(value)) {
+    //   return "Enter a valid email";
+    // }
     return null;
   }
 
   String? _validatePassword(String? value) {
-    if (value == null || value.isEmpty) return "Password is required";
-    if (value.length < 6) return "Password must be at least 6 characters";
+    // if (value == null || value.isEmpty) return "Password is required";
+    // if (value.length < 6) return "Password must be at least 6 characters";
     return null;
   }
 
