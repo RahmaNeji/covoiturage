@@ -38,16 +38,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: _buildAppBar(),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 21),
-        child: SingleChildScrollView(
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 21),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildLogo(),
-                const SizedBox(height: 10),
                 _buildTitle(),
                 const SizedBox(height: 15),
                 _buildDescriptionText(),
@@ -72,10 +71,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   icon: Icons.lock_outline,
                   controller: _password1Controller,
                   obscureText: _obscurePassword1,
-                  toggleObscure:
-                      () => setState(
-                        () => _obscurePassword1 = !_obscurePassword1,
-                      ),
+                  toggleObscure: () => setState(() => _obscurePassword1 = !_obscurePassword1),
                 ),
                 const SizedBox(height: 15),
                 _buildStyledField(
@@ -83,10 +79,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   icon: Icons.lock_outline,
                   controller: _password2Controller,
                   obscureText: _obscurePassword2,
-                  toggleObscure:
-                      () => setState(
-                        () => _obscurePassword2 = !_obscurePassword2,
-                      ),
+                  toggleObscure: () => setState(() => _obscurePassword2 = !_obscurePassword2),
                 ),
                 const SizedBox(height: 20),
                 _buildSignUpButton(),
@@ -94,9 +87,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 _buildDividerWithText(),
                 const SizedBox(height: 15),
                 _buildGoogleSignUpButton(),
-                const SizedBox(height: 15),
+                const SizedBox(height: 20), // Space before sign-in prompt
                 _buildSignInPrompt(),
-                const SizedBox(height: 30),
+                const SizedBox(height: 15), // Bottom padding
               ],
             ),
           ),
@@ -167,102 +160,91 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 
   Widget _buildPhoneField() {
-    final focusNode = FocusNode();
-    Color dividerColor = _borderColor;
-    double dividerWidth = 1.5;
-
-    return StatefulBuilder(
-      builder: (context, setStateLocal) {
-        focusNode.addListener(() {
-          setStateLocal(() {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Focus(
+        onFocusChange: (hasFocus) {
+          setState(() {
+            // Mettre à jour l'état seulement si le numéro est invalide
             if (_isPhoneInvalid) {
-              dividerColor = _errorColor;
-              dividerWidth = 1.5;
-            } else if (focusNode.hasFocus) {
-              dividerColor = _primaryColor;
-              dividerWidth = 2.0;
-            } else {
-              dividerColor = _borderColor;
-              dividerWidth = 1.5;
+              _isPhoneInvalid = _phoneController.text.isEmpty || 
+                                _phoneController.text.length < 8;
             }
           });
-        });
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            TextFormField(
-              focusNode: focusNode,
-              controller: _phoneController,
-              keyboardType: TextInputType.phone,
-              onChanged: (value) {
-                setState(() {
-                  _isPhoneInvalid = value.isEmpty || value.length < 8;
-                });
-              },
-              style: _inputTextStyle(),
-              decoration: InputDecoration(
-                hintText: 'Phone Number',
-                hintStyle: _hintTextStyle(),
-                prefixIcon: _buildPhonePrefixIcon(dividerColor, dividerWidth),
-                contentPadding: const EdgeInsets.symmetric(vertical: 16),
-                border: _inputBorder(),
-                enabledBorder:
-                    _isPhoneInvalid ? _errorBorder() : _enabledBorder(),
-                focusedBorder:
-                    _isPhoneInvalid ? _errorFocusedBorder() : _focusedBorder(),
-                errorStyle: const TextStyle(height: 0, fontSize: 0),
-                errorBorder: _errorBorder(),
-                focusedErrorBorder: _errorFocusedBorder(),
-                isDense: true,
-              ),
-              validator: _validatePhoneNumber,
+        },
+        child: TextFormField(
+          controller: _phoneController,
+          keyboardType: TextInputType.phone,
+          onChanged: (value) {
+            setState(() {
+              _isPhoneInvalid = value.isEmpty || value.length < 8;
+            });
+          },
+          style: _inputTextStyle(),
+          decoration: InputDecoration(
+            hintText: 'Phone Number',
+            hintStyle: _hintTextStyle(),
+            prefixIcon: _buildPhonePrefixIcon(
+              _isPhoneInvalid ? _errorColor : 
+              (_phoneController.text.isNotEmpty ? _primaryColor : _borderColor),
+              _isPhoneInvalid ? 1.5 : 2.0,
             ),
-            if (_isPhoneInvalid)
-              Padding(
-                padding: const EdgeInsets.only(left: 12, top: 4),
-                child: Text(
-                  _validatePhoneNumber(_phoneController.text) ?? '',
-                  style: _errorTextStyle(),
-                ),
-              ),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _buildPhonePrefixIcon(Color dividerColor, double dividerWidth) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 15, right: 4),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: SvgPicture.asset(
-              'assets/flag_tunisia.svg',
-              width: 32,
-              height: 24,
-            ),
+            contentPadding: const EdgeInsets.symmetric(vertical: 16),
+            border: _inputBorder(),
+            enabledBorder: _isPhoneInvalid ? _errorBorder() : _enabledBorder(),
+            focusedBorder: _isPhoneInvalid ? _errorFocusedBorder() : _focusedBorder(),
+            errorStyle: const TextStyle(height: 0, fontSize: 0),
+            errorBorder: _errorBorder(),
+            focusedErrorBorder: _errorFocusedBorder(),
+            isDense: true,
           ),
-          const SizedBox(width: 10),
-          SvgPicture.asset('assets/arrow_down.svg', width: 20, height: 20),
-          const SizedBox(width: 8),
-          Container(height: 35, width: dividerWidth, color: dividerColor),
-          const SizedBox(width: 8),
-          Text(
-            "+216",
-            style: GoogleFonts.poppins(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(width: 8),
-        ],
+          validator: _validatePhoneNumber,
+        ),
       ),
-    );
-  }
+      if (_isPhoneInvalid)
+        Padding(
+          padding: const EdgeInsets.only(left: 12, top: 4),
+          child: Text(
+            _validatePhoneNumber(_phoneController.text) ?? '',
+            style: _errorTextStyle(),
+          ),
+        ),
+    ],
+  );
+}
+
+Widget _buildPhonePrefixIcon(Color dividerColor, double dividerWidth) {
+  return Padding(
+    padding: const EdgeInsets.only(left: 15, right: 4),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: SvgPicture.asset(
+            'assets/flag_tunisia.svg',
+            width: 32,
+            height: 24,
+          ),
+        ),
+        const SizedBox(width: 10),
+        SvgPicture.asset('assets/arrow_down.svg', width: 20, height: 20),
+        const SizedBox(width: 8),
+        Container(height: 35, width: dividerWidth, color: dividerColor),
+        const SizedBox(width: 8),
+        Text(
+          "+216",
+          style: GoogleFonts.poppins(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(width: 8),
+      ],
+    ),
+  );
+}
 
   Widget _buildStyledField({
     required String label,

@@ -29,42 +29,59 @@ class _SignInScreenState extends State<SignInScreen> {
   static const _textColor = Colors.black87;
   static const _greyTextColor = Color(0xFF707070);
 
-  @override
+@override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: _buildAppBar(),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 21),
-        child: SingleChildScrollView(
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildLogo(),
-                const SizedBox(height: 10),
-                _buildTitle(),
-                const SizedBox(height: 15),
-                _buildDescriptionText(),
-                const SizedBox(height: 25),
-                _buildEmailField(),
-                const SizedBox(height: 15),
-                _buildPasswordField(),
-                _buildRememberMeAndForgotPassword(),
-                const SizedBox(height: 20),
-                _buildSignInButton(),
-                const SizedBox(height: 20),
-                _buildDividerWithText(),
-                const SizedBox(height: 20),
-                _buildGoogleSignInButton(),
-                const SizedBox(height: 20),
-                _buildSignUpPrompt(),
-                const SizedBox(height: 30),
-              ],
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          return SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: constraints.maxHeight,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 21),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildLogo(),
+                          _buildTitle(),
+                          const SizedBox(height: 15),
+                          _buildDescriptionText(),
+                          const SizedBox(height: 20),
+                          _buildEmailField(),
+                          const SizedBox(height: 15),
+                          _buildPasswordField(),
+                          _buildRememberMeAndForgotPassword(),
+                          const SizedBox(height: 15),
+                          _buildSignInButton(),
+                          const SizedBox(height: 15),
+                          _buildDividerWithText(),
+                          const SizedBox(height: 15),
+                          _buildGoogleSignInButton(),
+                          const SizedBox(height: 15),
+
+                        ],
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 15), // 30px du bas
+                        child: _buildSignUpPrompt(),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
@@ -339,16 +356,16 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   String? _validateEmail(String? value) {
-    // if (value == null || value.isEmpty) return "Email is required";
-    // if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w]{2,4}$').hasMatch(value)) {
-    //   return "Enter a valid email";
-    // }
+    if (value == null || value.isEmpty) return "Email is required";
+    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w]{2,4}$').hasMatch(value)) {
+      return "Enter a valid email";
+    }
     return null;
   }
 
   String? _validatePassword(String? value) {
-    // if (value == null || value.isEmpty) return "Password is required";
-    // if (value.length < 6) return "Password must be at least 6 characters";
+    if (value == null || value.isEmpty) return "Password is required";
+    if (value.length < 6) return "Password must be at least 6 characters";
     return null;
   }
 
