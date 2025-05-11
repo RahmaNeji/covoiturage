@@ -572,9 +572,6 @@ class _MyRidesScreenState extends State<MyRidesScreen>
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Header
-                            const SizedBox(height: 10),
-
                             // Driver Info
                             Container(
                               padding: const EdgeInsets.all(12),
@@ -634,7 +631,7 @@ class _MyRidesScreenState extends State<MyRidesScreen>
                                   ),
                                   const SizedBox(height: 8),
                                   Text(
-                                    "Merci de partager votre avis sur ce trajet, cela nous aide à améliorer l’expérience du covoiturage.",
+                                    "Merci de partager votre avis pour nous aider à améliorer l’expérience du covoiturage.",
                                     style: GoogleFonts.poppins(
                                       fontSize: 13,
                                       color: _greyTextColor,
@@ -757,6 +754,7 @@ class _MyRidesScreenState extends State<MyRidesScreen>
                                           Navigator.of(context).pop();
                                           // ignore: use_build_context_synchronously
                                           ScaffoldMessenger.of(
+                                            // ignore: use_build_context_synchronously
                                             context,
                                           ).showSnackBar(
                                             SnackBar(
@@ -816,6 +814,7 @@ class _MyRidesScreenState extends State<MyRidesScreen>
                                   backgroundColor: _primaryColor,
                                   // ignore: deprecated_member_use
                                   disabledBackgroundColor: _greyTextColor
+                                      // ignore: deprecated_member_use
                                       .withOpacity(0.2),
                                   foregroundColor: Colors.white,
                                   shape: RoundedRectangleBorder(
