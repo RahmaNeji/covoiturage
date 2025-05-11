@@ -432,33 +432,33 @@ Widget _buildPhonePrefixIcon(Color dividerColor, double dividerWidth) {
   );
 
   String? _validateTextField(String? value, String label, bool isEmail) {
-    if (value == null || value.isEmpty) return "$label is required";
-    if (isEmail &&
-        !RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w]{2,4}$').hasMatch(value)) {
-      return "Enter a valid email";
-    }
+    // if (value == null || value.isEmpty) return "$label is required";
+    // if (isEmail &&
+    //     !RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w]{2,4}$').hasMatch(value)) {
+    //   return "Enter a valid email";
+    // }
     return null;
   }
 
   String? _validatePhoneNumber(String? value) {
-    if (value == null || value.isEmpty) return "Phone number is required";
-    if (value.length < 8) return "Enter a valid phone number";
+    // if (value == null || value.isEmpty) return "Phone number is required";
+    // if (value.length < 8) return "Enter a valid phone number";
     return null;
   }
 
   String? _validatePassword(String? value, String label) {
-    if (value == null || value.isEmpty) return "Password is required";
-    if (label.contains("Confirm") && value != _password1Controller.text) {
-      return "Passwords do not match";
-    }
+    // if (value == null || value.isEmpty) return "Password is required";
+    // if (label.contains("Confirm") && value != _password1Controller.text) {
+    //   return "Passwords do not match";
+    // }
     return null;
   }
 
   void _handleSignUp() {
     final isValid = _formKey.currentState!.validate();
     setState(() {
-      _isPhoneInvalid =
-          _phoneController.text.isEmpty || _phoneController.text.length < 8;
+      // _isPhoneInvalid =
+          // _phoneController.text.isEmpty || _phoneController.text.length < 8;
     });
 
     if (isValid && !_isPhoneInvalid) {

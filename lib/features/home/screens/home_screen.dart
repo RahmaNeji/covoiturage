@@ -74,10 +74,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     vertical: 32,
                   ),
                   decoration: BoxDecoration(
+                    // ignore: deprecated_member_use
                     color: Colors.white.withOpacity(0.95),
                     borderRadius: BorderRadius.circular(24),
                     boxShadow: [
                       BoxShadow(
+                        // ignore: deprecated_member_use
                         color: Colors.black.withOpacity(0.06),
                         blurRadius: 20,
                         offset: const Offset(0, 6),
@@ -148,6 +150,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               borderRadius: BorderRadius.circular(14),
                             ),
                             elevation: 5,
+                            // ignore: deprecated_member_use
                             shadowColor: const Color(0xFF008955).withOpacity(0.4),
                           ),
                           child: Text(
@@ -292,6 +295,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(
+                      // ignore: deprecated_member_use
                       color: Colors.white.withOpacity(0.2),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: Colors.white, width: 1),
@@ -383,6 +387,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
+            // ignore: deprecated_member_use
             color: Colors.black.withOpacity(0.05),
             blurRadius: 10,
             offset: const Offset(0, 5),
@@ -394,6 +399,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
+              // ignore: deprecated_member_use
               color: color.withOpacity(0.1),
               shape: BoxShape.circle,
             ),
@@ -488,6 +494,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
+            // ignore: deprecated_member_use
             color: Colors.black.withOpacity(0.05),
             blurRadius: 10,
             offset: const Offset(0, 5),
@@ -511,7 +518,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: isDriver
+                      // ignore: deprecated_member_use
                       ? _secondaryColor.withOpacity(0.1)
+                      // ignore: deprecated_member_use
                       : _primaryColor.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -535,6 +544,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   Container(
                     width: 1,
                     height: 30,
+                    // ignore: deprecated_member_use
                     color: _greyTextColor.withOpacity(0.5),
                   ),
                   const Icon(Icons.location_on, color: _errorColor, size: 14),
@@ -706,6 +716,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
+            // ignore: deprecated_member_use
             color: Colors.black.withOpacity(0.05),
             blurRadius: 10,
             offset: const Offset(0, 5),
@@ -791,6 +802,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
+                      // ignore: deprecated_member_use
                       color: Colors.white.withOpacity(0.2),
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -821,6 +833,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 "Valable jusqu'au 30 mai 2025",
                 style: GoogleFonts.poppins(
                   fontSize: 12,
+                  // ignore: deprecated_member_use
                   color: Colors.white.withOpacity(0.8),
                 ),
               ),

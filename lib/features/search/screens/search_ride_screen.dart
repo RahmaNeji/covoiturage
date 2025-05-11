@@ -36,7 +36,6 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
   // App colors
   static const _primaryColor = Color(0xFF008955);
   static const _greyTextColor = Color(0xFF9FA5C0);
-  static const _textColor = Color(0xFF2E3E5C);
   static const _cardColor = Colors.white;
 
   @override
@@ -132,6 +131,7 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
         }
       }
     } catch (e) {
+      // ignore: use_build_context_synchronously
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Lieu non trouvé: $query')),
       );
@@ -305,6 +305,7 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
                               });
                             }
                           } catch (e) {
+                            // ignore: use_build_context_synchronously
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(content: Text('Lieu non trouvé')),
                             );
@@ -397,6 +398,7 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
       decoration: BoxDecoration(
         color: _cardColor,
         borderRadius: BorderRadius.circular(10),
+        // ignore: deprecated_member_use
         border: Border.all(color: Colors.grey.withOpacity(0.3)),
       ),
       child: Row(
@@ -404,6 +406,7 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
           Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
+              // ignore: deprecated_member_use
               color: iconColor.withOpacity(0.1),
               shape: BoxShape.circle,
             ),
@@ -637,9 +640,11 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
         contentPadding: const EdgeInsets.symmetric(vertical: 12),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
+          // ignore: deprecated_member_use
           borderSide: BorderSide(color: Colors.grey.withOpacity(0.3)),),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
+          // ignore: deprecated_member_use
           borderSide: BorderSide(color: Colors.grey.withOpacity(0.3)),),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
@@ -659,10 +664,12 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
         contentPadding: const EdgeInsets.symmetric(vertical: 12),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
+          // ignore: deprecated_member_use
           borderSide: BorderSide(color: Colors.grey.withOpacity(0.3)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
+          // ignore: deprecated_member_use
           borderSide: BorderSide(color: Colors.grey.withOpacity(0.3)),),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
@@ -682,9 +689,11 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
         contentPadding: const EdgeInsets.symmetric(vertical: 12),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
+          // ignore: deprecated_member_use
           borderSide: BorderSide(color: Colors.grey.withOpacity(0.3)),),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
+          // ignore: deprecated_member_use
           borderSide: BorderSide(color: Colors.grey.withOpacity(0.3)),),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),

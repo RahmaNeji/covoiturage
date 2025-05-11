@@ -60,6 +60,12 @@ dependencies:
   http: ^1.4.0
   flutter_typeahead: ^5.2.0
   flutter_google_maps_webservices: ^1.1.1
+  confetti: ^0.8.0
+  flutter_vector_icons: ^2.0.0
+  package_config: ^2.2.0
+  wave: ^0.2.2
+  package_info_plus: ^8.3.0
+  percent_indicator: ^4.2.5
 
 dev_dependencies:
   flutter_test:
