@@ -2,7 +2,6 @@ import 'package:covoiturage_mobile/core/widgets/app_appbar.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shimmer/shimmer.dart';
-import 'package:confetti/confetti.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -25,7 +24,6 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
   // Animation controllers
   late AnimationController _animationController;
   late Animation<double> _scaleAnimation;
-  late ConfettiController _confettiController;
   
   // Loading state
   bool _isLoading = true;
@@ -54,11 +52,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
         curve: Curves.easeOutBack,
       ),
     );
-    
-    _confettiController = ConfettiController(
-      duration: const Duration(seconds: 1),
-    );
-    
+        
     // Start animation
     _animationController.forward();
     
@@ -67,14 +61,12 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
       setState(() {
         _isLoading = false;
       });
-      _confettiController.play();
     });
   }
   
   @override
   void dispose() {
     _animationController.dispose();
-    _confettiController.dispose();
     super.dispose();
   }
 
@@ -94,20 +86,6 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
       body: Stack(
         children: [
           _isLoading ? _buildShimmerLoading() : _buildProfileContent(),
-          // Confetti effect
-          Align(
-            alignment: Alignment.topCenter,
-            child: ConfettiWidget(
-              confettiController: _confettiController,
-              blastDirectionality: BlastDirectionality.explosive,
-              shouldLoop: false,
-              colors: const [
-                _primaryColor,
-                Colors.white,
-                _successColor,
-              ],
-            ),
-          ),
         ],
       ),
     );
@@ -561,26 +539,13 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
   }
   
   Widget _buildSectionTitle(String title) {
-    return Row(
-      children: [
-        Container(
-          height: 24,
-          width: 4,
-          decoration: BoxDecoration(
-            color: _primaryColor,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Text(
-          title,
-          style: GoogleFonts.poppins(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            color: _textColor,
-          ),
-        ),
-      ],
+    return Text(
+      title,
+      style: GoogleFonts.poppins(
+        fontSize: 16,
+        fontWeight: FontWeight.w700,
+        color: _textColor,
+      ),
     );
   }
   
