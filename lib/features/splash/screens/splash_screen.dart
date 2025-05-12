@@ -52,7 +52,7 @@ class _SplashScreenState extends State<SplashScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const SizedBox(height: 20),
+                const SizedBox(height: 30),
                 SvgPicture.asset(
                   'assets/logo_covoitX.svg',
                   height: 150,
