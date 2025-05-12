@@ -1,13 +1,22 @@
 import 'dart:async';
 import 'package:covoiturage_mobile/features/auth/screens/set_new_password_screen.dart';
-import 'package:covoiturage_mobile/features/auth/screens/success_verification_account_screen.dart';
+import 'package:covoiturage_mobile/core/widgets/app_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pinput/pinput.dart';
+import 'package:covoiturage_mobile/core/enums/user_role.dart';
+import 'package:covoiturage_mobile/core/providers/user_role_provider.dart';
+import 'package:provider/provider.dart';
 
 class VerificationCodeScreen extends StatefulWidget {
   final bool isFromSignIn;
-  const VerificationCodeScreen({super.key, required this.isFromSignIn});
+  final UserRole? selectedRole;
+
+  const VerificationCodeScreen({
+    super.key,
+    required this.isFromSignIn,
+    this.selectedRole,
+  });
 
   @override
   State<VerificationCodeScreen> createState() => _VerificationCodeScreenState();
@@ -202,16 +211,117 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
       width: double.infinity,
       child: ElevatedButton(
         onPressed: () {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
+          if (widget.isFromSignIn) {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (context) => SetNewPasswordScreen()),
+            );
+          } else {
+            showDialog(
+              context: context,
+              barrierDismissible: false,
               builder:
-                  (context) =>
-                      widget.isFromSignIn
-                          ? SetNewPasswordScreen()
-                          : SuccessVerificationAccountScreen(),
-            ),
-          );
+                  (context) => Dialog(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: const Color(0xFFE5F8F0),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.03),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: const Icon(
+                              Icons.verified,
+                              color: Color(0xFF008955),
+                              size: 60,
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+
+                          Text(
+                            "Account Verified!",
+                            style: GoogleFonts.poppins(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF008955),
+                              height: 1.3,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+
+                          Text(
+                            "Your account has been successfully verified. You can now book rides or share your car with confidence. Enjoy!",
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.poppins(
+                              fontSize: 15,
+                              color: Colors.grey[700],
+                              height: 1.5,
+                            ),
+                          ),
+
+                          const SizedBox(height: 24),
+
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton(
+                              onPressed: () {
+                                Navigator.of(context).pop();
+                                Navigator.of(context).pop();
+                                if (widget.selectedRole != null) {
+                                  context.read<UserRoleProvider>().setRole(
+                                    widget.selectedRole!,
+                                  );
+                                }
+                                Navigator.pushAndRemoveUntil(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => const AppNavigation(),
+                                  ),
+                                  (route) => false,
+                                );
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF008955),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 16,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                elevation: 5,
+                                shadowColor: const Color(
+                                  0xFF008955,
+                                ).withOpacity(0.4),
+                              ),
+                              child: Text(
+                                "Continue",
+                                style: GoogleFonts.poppins(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+            );
+          }
         },
         style: ElevatedButton.styleFrom(
           backgroundColor: _primaryColor,

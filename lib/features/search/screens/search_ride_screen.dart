@@ -8,6 +8,11 @@ import 'package:geocoding/geocoding.dart';
 import 'package:covoiturage_mobile/core/widgets/app_appbar.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import 'package:covoiturage_mobile/core/providers/user_role_provider.dart';
+import 'package:covoiturage_mobile/core/enums/user_role.dart';
+import 'package:covoiturage_mobile/features/search/screens/search_results_screen.dart';
+import 'package:covoiturage_mobile/features/search/screens/publish_ride_screen.dart';
 
 class SearchRideScreen extends StatefulWidget {
   const SearchRideScreen({super.key});
@@ -23,6 +28,7 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
   final TextEditingController _dateController = TextEditingController();
   final TextEditingController _timeController = TextEditingController();
   final TextEditingController _passengersController = TextEditingController();
+  final TextEditingController _priceController = TextEditingController();
 
   LatLng? _currentPosition;
   LatLng? _departurePosition;
@@ -53,6 +59,7 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
     _dateController.dispose();
     _timeController.dispose();
     _passengersController.dispose();
+    _priceController.dispose();
     super.dispose();
   }
 
@@ -131,7 +138,6 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
         }
       }
     } catch (e) {
-      // ignore: use_build_context_synchronously
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Lieu non trouvé: $query')));
@@ -179,44 +185,24 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
   void _getPolyline() async {
     if (_departurePosition == null || _destinationPosition == null) return;
 
-    PolylineResult result = await polylinePoints.getRouteBetweenCoordinates(
-      request: PolylineRequest(
-        mode: TravelMode.driving,
-        origin: PointLatLng(
-          _departurePosition!.latitude,
-          _departurePosition!.longitude,
+    setState(() {
+      _polylines.clear(); // Clear existing polylines
+      _polylines.add(
+        Polyline(
+          polylineId: const PolylineId('route'),
+          points: [_departurePosition!, _destinationPosition!],
+          color: _primaryColor,
+          width: 5,
         ),
-        destination: PointLatLng(
-          _destinationPosition!.latitude,
-          _destinationPosition!.longitude,
-        ),
-      ),
-    );
+      );
+    });
 
-    if (result.points.isNotEmpty) {
-      List<LatLng> polylineCoordinates =
-          result.points
-              .map((point) => LatLng(point.latitude, point.longitude))
-              .toList();
-
-      setState(() {
-        _polylines.add(
-          Polyline(
-            polylineId: const PolylineId('route'),
-            points: polylineCoordinates,
-            color: _primaryColor,
-            width: 5,
-          ),
-        );
-      });
-
-      // Adjust camera to show the entire route
-      LatLngBounds bounds = _boundsFromLatLngList([
-        _departurePosition!,
-        _destinationPosition!,
-      ]);
-      _mapController.animateCamera(CameraUpdate.newLatLngBounds(bounds, 100));
-    }
+    // Adjust camera to show the entire route
+    LatLngBounds bounds = _boundsFromLatLngList([
+      _departurePosition!,
+      _destinationPosition!,
+    ]);
+    _mapController.animateCamera(CameraUpdate.newLatLngBounds(bounds, 100));
   }
 
   LatLngBounds _boundsFromLatLngList(List<LatLng> list) {
@@ -275,6 +261,7 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
         isDeparture ? _departureController : _destinationController;
     final initialText = controller.text;
     final searchController = TextEditingController(text: initialText);
+    Set<Marker> dialogMarkers = {};
 
     await showDialog(
       context: context,
@@ -323,8 +310,7 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
                                   );
 
                                   setState(() {
-                                    _markers.clear();
-                                    _markers.add(
+                                    dialogMarkers = {
                                       Marker(
                                         markerId: MarkerId(
                                           isDeparture
@@ -340,13 +326,14 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
                                           snippet: value,
                                         ),
                                       ),
-                                    );
+                                    };
                                   });
                                 }
                               } catch (e) {
-                                // ignore: use_build_context_synchronously
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text('Lieu non trouvé')),
+                                  const SnackBar(
+                                    content: Text('Lieu non trouvé'),
+                                  ),
                                 );
                               }
                             }
@@ -361,7 +348,7 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
                                 const LatLng(36.8065, 10.1815),
                             zoom: 14,
                           ),
-                          markers: _markers,
+                          markers: dialogMarkers,
                           myLocationEnabled: true,
                           myLocationButtonEnabled: true,
                           onMapCreated: (controller) {
@@ -381,8 +368,7 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
 
                               setState(() {
                                 searchController.text = address;
-                                _markers.clear();
-                                _markers.add(
+                                dialogMarkers = {
                                   Marker(
                                     markerId: MarkerId(
                                       isDeparture ? 'departure' : 'destination',
@@ -396,7 +382,7 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
                                       snippet: address,
                                     ),
                                   ),
-                                );
+                                };
                               });
 
                               _mapController.animateCamera(
@@ -459,7 +445,6 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
       decoration: BoxDecoration(
         color: _cardColor,
         borderRadius: BorderRadius.circular(10),
-        // ignore: deprecated_member_use
         border: Border.all(color: Colors.grey.withOpacity(0.3)),
       ),
       child: Row(
@@ -467,7 +452,6 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
           Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              // ignore: deprecated_member_use
               color: iconColor.withOpacity(0.1),
               shape: BoxShape.circle,
             ),
@@ -662,15 +646,38 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
                           false,
                         ),
                         const SizedBox(height: 12),
-                        // Date, Time and Passengers in one row
+                        // Date and Time in one row
                         Row(
                           children: [
-                            Expanded(flex: 2, child: _buildDateField()),
+                            Expanded(child: _buildDateField()),
                             const SizedBox(width: 8),
-                            Expanded(flex: 2, child: _buildTimeField()),
-                            const SizedBox(width: 8),
-                            Expanded(flex: 1, child: _buildPassengersField()),
+                            Expanded(child: _buildTimeField()),
                           ],
+                        ),
+                        const SizedBox(height: 12),
+                        // Places and Price in another row (only for conductors)
+                        Consumer<UserRoleProvider>(
+                          builder: (context, userRoleProvider, child) {
+                            if (userRoleProvider.currentRole ==
+                                UserRole.conducteur) {
+                              return Column(
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(child: _buildPassengersField()),
+                                      const SizedBox(width: 8),
+                                      Expanded(child: _buildPriceField()),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 12),
+                                ],
+                              );
+                            }
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: _buildPassengersField(),
+                            );
+                          },
                         ),
                         const SizedBox(height: 16),
                         // Search button
@@ -685,10 +692,77 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
                               ),
                             ),
                             onPressed: () {
-                              // Implement search functionality
+                              // Validate fields
+                              if (_departureController.text.isEmpty ||
+                                  _destinationController.text.isEmpty ||
+                                  _dateController.text.isEmpty ||
+                                  _timeController.text.isEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'Veuillez remplir tous les champs obligatoires',
+                                    ),
+                                  ),
+                                );
+                                return;
+                              }
+
+                              final userRole =
+                                  context.read<UserRoleProvider>().currentRole;
+                              if (userRole == UserRole.conducteur) {
+                                if (_departurePosition != null &&
+                                    _destinationPosition != null) {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder:
+                                          (context) => PublishRideScreen(
+                                            initialDeparture:
+                                                _departureController.text,
+                                            initialDestination:
+                                                _destinationController.text,
+                                            initialDate: _dateController.text,
+                                            initialTime: _timeController.text,
+                                            initialSeats:
+                                                _passengersController.text,
+                                            initialPrice: _priceController.text,
+                                            departurePosition:
+                                                _departurePosition!,
+                                            destinationPosition:
+                                                _destinationPosition!,
+                                          ),
+                                    ),
+                                  );
+                                } else {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'Please select both departure and destination locations',
+                                      ),
+                                    ),
+                                  );
+                                }
+                              } else {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder:
+                                        (context) => SearchResultsScreen(
+                                          departure: _departureController.text,
+                                          destination:
+                                              _destinationController.text,
+                                          date: _dateController.text,
+                                          time: _timeController.text,
+                                        ),
+                                  ),
+                                );
+                              }
                             },
                             child: Text(
-                              "Rechercher",
+                              context.watch<UserRoleProvider>().currentRole ==
+                                      UserRole.conducteur
+                                  ? "Publier"
+                                  : "Rechercher",
                               style: GoogleFonts.poppins(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
@@ -723,12 +797,10 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
         contentPadding: const EdgeInsets.symmetric(vertical: 12),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          // ignore: deprecated_member_use
           borderSide: BorderSide(color: Colors.grey.withOpacity(0.3)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          // ignore: deprecated_member_use
           borderSide: BorderSide(color: Colors.grey.withOpacity(0.3)),
         ),
         focusedBorder: OutlineInputBorder(
@@ -754,12 +826,10 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
         contentPadding: const EdgeInsets.symmetric(vertical: 12),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          // ignore: deprecated_member_use
           borderSide: BorderSide(color: Colors.grey.withOpacity(0.3)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          // ignore: deprecated_member_use
           borderSide: BorderSide(color: Colors.grey.withOpacity(0.3)),
         ),
         focusedBorder: OutlineInputBorder(
@@ -781,12 +851,38 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
         contentPadding: const EdgeInsets.symmetric(vertical: 12),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          // ignore: deprecated_member_use
           borderSide: BorderSide(color: Colors.grey.withOpacity(0.3)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          // ignore: deprecated_member_use
+          borderSide: BorderSide(color: Colors.grey.withOpacity(0.3)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: _primaryColor),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPriceField() {
+    return TextField(
+      controller: _priceController,
+      keyboardType: TextInputType.number,
+      decoration: InputDecoration(
+        hintText: 'Prix',
+        prefixIcon: const Icon(
+          Icons.attach_money,
+          size: 20,
+          color: _primaryColor,
+        ),
+        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: Colors.grey.withOpacity(0.3)),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide(color: Colors.grey.withOpacity(0.3)),
         ),
         focusedBorder: OutlineInputBorder(

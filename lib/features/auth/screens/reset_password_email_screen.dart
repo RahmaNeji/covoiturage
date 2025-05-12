@@ -84,73 +84,77 @@ class _ResetPasswordEmailScreenState extends State<ResetPasswordEmailScreen> {
     );
   }
 
-Widget _buildEmailField() {
-  return Container(
-    height: 60, // Changé de 55 à 60 pour matcher password
-    width: 350, // Ajouté pour matcher password
-    decoration: BoxDecoration(
-      border: Border.all(color: _borderColor, width: 1.5),
-      borderRadius: BorderRadius.circular(10),
-    ),
-    child: Row(
-      children: [
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 14),
-          child: Icon(
-            Icons.email_outlined,
-            color: _primaryLightColor,
-            size: 19,
-          ),
-        ),
-        Expanded(
-          child: TextFormField(
-            controller: _emailController,
-            keyboardType: TextInputType.emailAddress,
-            style: GoogleFonts.poppins(
-              fontSize: 15,
-              fontWeight: FontWeight.w500,
+  Widget _buildEmailField() {
+    return Container(
+      height: 60, // Changé de 55 à 60 pour matcher password
+      width: 350, // Ajouté pour matcher password
+      decoration: BoxDecoration(
+        border: Border.all(color: _borderColor, width: 1.5),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: [
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 14),
+            child: Icon(
+              Icons.email_outlined,
+              color: _primaryLightColor,
+              size: 19,
             ),
-            decoration: InputDecoration(
-              hintText: 'votre.email',
-              hintStyle: GoogleFonts.poppins(
-                color: _greyTextColor,
-                fontSize: 13,
+          ),
+          Expanded(
+            child: TextFormField(
+              controller: _emailController,
+              keyboardType: TextInputType.emailAddress,
+              style: GoogleFonts.poppins(
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
               ),
-              contentPadding: const EdgeInsets.symmetric(
-                vertical: 20, // Augmenté de 18 à 20 pour matcher password
+              decoration: InputDecoration(
+                hintText: 'votre.email',
+                hintStyle: GoogleFonts.poppins(
+                  color: _greyTextColor,
+                  fontSize: 13,
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  vertical: 20, // Augmenté de 18 à 20 pour matcher password
+                ),
+                border: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                errorBorder: InputBorder.none,
+                disabledBorder: InputBorder.none,
               ),
-              border: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              errorBorder: InputBorder.none,
-              disabledBorder: InputBorder.none,
             ),
           ),
-        ),
-        Container(width: 1.5, height: 24, color: _borderColor), // Changé de 22 à 24
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: Colors.grey[100],
-            borderRadius: const BorderRadius.only(
-              topRight: Radius.circular(10),
-              bottomRight: Radius.circular(10),
+          Container(
+            width: 1.5,
+            height: 24,
+            color: _borderColor,
+          ), // Changé de 22 à 24
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Colors.grey[100],
+              borderRadius: const BorderRadius.only(
+                topRight: Radius.circular(10),
+                bottomRight: Radius.circular(10),
+              ),
+            ),
+            child: Text(
+              '@gmail.com',
+              style: GoogleFonts.poppins(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: Colors.black,
+              ),
             ),
           ),
-          child: Text(
-            '@gmail.com',
-            style: GoogleFonts.poppins(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: Colors.black,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-}
+        ],
+      ),
+    );
+  }
 
   Widget _buildRememberPasswordText() {
     return Center(

@@ -22,12 +22,7 @@ class _AppNavigationState extends State<AppNavigation> {
     super.initState();
     _pageController = PageController(initialPage: _currentIndex);
     _screens = [
-      HomeScreen(
-        onTabChanged: _onTabChanged,
-        onOfferRide: () {
-          // Handle offer ride action
-        },
-      ),
+      HomeScreen(onTabChanged: _changePage, onOfferRide: () => _changePage(1)),
       const MyRidesScreen(),
       const MessagesScreen(),
       const ProfileScreen(),
@@ -40,33 +35,29 @@ class _AppNavigationState extends State<AppNavigation> {
     super.dispose();
   }
 
-  void _onTabChanged(int index) {
-    if (index != _currentIndex) {
-      setState(() {
-        _currentIndex = index;
-      });
-      _pageController.jumpToPage(index);
-    }
+  void _changePage(int index) {
+    setState(() {
+      _currentIndex = index;
+      _pageController.animateToPage(
+        index,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: PageView.builder(
+      body: PageView(
         controller: _pageController,
-        itemCount: _screens.length,
-        physics: const BouncingScrollPhysics(),
-        onPageChanged: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
-        },
-        itemBuilder: (context, index) => _screens[index],
+        physics: const NeverScrollableScrollPhysics(),
+        children: _screens,
       ),
       bottomNavigationBar: CustomBottomNavigationBar(
         currentIndex: _currentIndex,
-        onTap: _onTabChanged,
-        unreadMessagesCount: 1,
+        onTap: _changePage,
+        unreadMessagesCount: 0,
       ),
     );
   }
