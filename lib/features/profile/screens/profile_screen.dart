@@ -561,13 +561,26 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
   }
   
   Widget _buildSectionTitle(String title) {
-    return Text(
-      title,
-      style: GoogleFonts.poppins(
-        fontSize: 16,
-        fontWeight: FontWeight.w700,
-        color: _textColor,
-      ),
+    return Row(
+      children: [
+        Container(
+          height: 24,
+          width: 4,
+          decoration: BoxDecoration(
+            color: _primaryColor,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Text(
+          title,
+          style: GoogleFonts.poppins(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: _textColor,
+          ),
+        ),
+      ],
     );
   }
   
