@@ -1,7 +1,6 @@
 import 'package:covoiturage_mobile/core/widgets/app_appbar.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shimmer/shimmer.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -10,7 +9,8 @@ class ProfileScreen extends StatefulWidget {
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
-class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderStateMixin {
+class _ProfileScreenState extends State<ProfileScreen>
+    with SingleTickerProviderStateMixin {
   // App Colors
   static const _primaryColor = Color(0xFF008955);
   static const _primaryLightColor = Color(0xFFE6F5EF);
@@ -20,50 +20,37 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
   static const _successColor = Color(0xFF4CAF50);
   static const _errorColor = Color(0xFFF44336);
   static const _backgroundColor = Color(0xFFF8F9FA);
-  
+
   // Animation controllers
   late AnimationController _animationController;
   late Animation<double> _scaleAnimation;
-  
-  // Loading state
-  bool _isLoading = true;
-  
+
   // User preferences
   bool _musicAllowed = true;
   bool _smokingAllowed = false;
   bool _petsAllowed = true;
-  
+
   // Logout state
   bool _isLoggingOut = false;
 
   @override
   void initState() {
     super.initState();
-    
+
     // Initialize animations
     _animationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 600),
     );
-    
+
     _scaleAnimation = Tween<double>(begin: 0.95, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _animationController,
-        curve: Curves.easeOutBack,
-      ),
+      CurvedAnimation(parent: _animationController, curve: Curves.easeOutBack),
     );
-        
+
     // Start animation
     _animationController.forward();
-    
-    // Simulate data loading
-    Future.delayed(const Duration(seconds: 2), () {
-      setState(() {
-        _isLoading = false;
-      });
-    });
   }
-  
+
   @override
   void dispose() {
     _animationController.dispose();
@@ -75,7 +62,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
     return Scaffold(
       backgroundColor: _backgroundColor,
       appBar: AppAppbar(
-        title: "Mon Profil", 
+        title: "Mon Profil",
         actions: [
           IconButton(
             icon: const Icon(Icons.settings, color: _primaryColor),
@@ -83,77 +70,10 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
           ),
         ],
       ),
-      body: Stack(
-        children: [
-          _isLoading ? _buildShimmerLoading() : _buildProfileContent(),
-        ],
-      ),
+      body: _buildProfileContent(),
     );
   }
-  
-  Widget _buildShimmerLoading() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          Shimmer.fromColors(
-            baseColor: Colors.grey[300]!,
-            highlightColor: Colors.grey[100]!,
-            child: Container(
-              width: 120,
-              height: 120,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white,
-              ),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Shimmer.fromColors(
-            baseColor: Colors.grey[300]!,
-            highlightColor: Colors.grey[100]!,
-            child: Container(
-              width: 200,
-              height: 24,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(4),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Shimmer.fromColors(
-            baseColor: Colors.grey[300]!,
-            highlightColor: Colors.grey[100]!,
-            child: Container(
-              width: 150,
-              height: 16,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(4),
-              ),
-            ),
-          ),
-          const SizedBox(height: 32),
-          ...List.generate(4, (index) => Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: Shimmer.fromColors(
-              baseColor: Colors.grey[300]!,
-              highlightColor: Colors.grey[100]!,
-              child: Container(
-                height: 60,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-          )),
-        ],
-      ),
-    );
-  }
-  
+
   Widget _buildProfileContent() {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -173,7 +93,6 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                     border: Border.all(color: _primaryColor, width: 4),
                     boxShadow: [
                       BoxShadow(
-                        // ignore: deprecated_member_use
                         color: _primaryColor.withOpacity(0.2),
                         blurRadius: 10,
                         spreadRadius: 2,
@@ -201,21 +120,24 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                       border: Border.all(color: Colors.white, width: 3),
                       boxShadow: [
                         BoxShadow(
-                          // ignore: deprecated_member_use
                           color: Colors.black.withOpacity(0.1),
                           blurRadius: 6,
                           spreadRadius: 2,
                         ),
                       ],
                     ),
-                    child: const Icon(Icons.edit, color: Colors.white, size: 20),
+                    child: const Icon(
+                      Icons.edit,
+                      color: Colors.white,
+                      size: 20,
+                    ),
                   ),
                 ),
               ],
             ),
-            
+
             const SizedBox(height: 20),
-            
+
             // Name and Rating
             Text(
               "Mohamed Ali",
@@ -226,14 +148,17 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                 letterSpacing: 0.5,
               ),
             ),
-            
+
             const SizedBox(height: 6),
-            
+
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: _primaryLightColor,
                     borderRadius: BorderRadius.circular(12),
@@ -256,7 +181,10 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: _primaryLightColor,
                     borderRadius: BorderRadius.circular(12),
@@ -264,7 +192,11 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.verified, color: _successColor, size: 18),
+                      const Icon(
+                        Icons.verified,
+                        color: _successColor,
+                        size: 18,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         "Vérifié",
@@ -279,9 +211,9 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                 ),
               ],
             ),
-            
+
             const SizedBox(height: 30),
-            
+
             // Personal Information Card
             _buildSectionCard(
               children: [
@@ -291,7 +223,11 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                   icon: Icons.person_outline,
                   title: "Nom complet",
                   value: "Mohamed Ali Ben Salah",
-                  onTap: () => _showEditDialog("Nom complet", "Mohamed Ali Ben Salah"),
+                  onTap:
+                      () => _showEditDialog(
+                        "Nom complet",
+                        "Mohamed Ali Ben Salah",
+                      ),
                 ),
                 const Divider(height: 1, indent: 40),
                 _buildProfileInfoItem(
@@ -305,7 +241,8 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                   icon: Icons.email_outlined,
                   title: "Email",
                   value: "mohamed.ali@example.com",
-                  onTap: () => _showEditDialog("Email", "mohamed.ali@example.com"),
+                  onTap:
+                      () => _showEditDialog("Email", "mohamed.ali@example.com"),
                 ),
                 const Divider(height: 1, indent: 40),
                 _buildProfileInfoItem(
@@ -316,9 +253,9 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                 ),
               ],
             ),
-            
+
             const SizedBox(height: 20),
-            
+
             // Payment and Verification Card
             _buildSectionCard(
               children: [
@@ -363,9 +300,9 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                 ),
               ],
             ),
-            
+
             const SizedBox(height: 20),
-            
+
             // Statistics Card
             _buildSectionCard(
               children: [
@@ -393,9 +330,9 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                 ),
               ],
             ),
-            
+
             const SizedBox(height: 20),
-            
+
             // Preferences Card
             _buildSectionCard(
               children: [
@@ -447,9 +384,9 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                 ),
               ],
             ),
-            
+
             const SizedBox(height: 30),
-            
+
             // Edit Profile Button
             SizedBox(
               width: double.infinity,
@@ -462,7 +399,6 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                     borderRadius: BorderRadius.circular(12),
                   ),
                   elevation: 2,
-                  // ignore: deprecated_member_use
                   shadowColor: _primaryColor.withOpacity(0.3),
                 ),
                 child: Text(
@@ -476,9 +412,9 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                 ),
               ),
             ),
-            
+
             const SizedBox(height: 16),
-            
+
             // Logout Button
             SizedBox(
               width: double.infinity,
@@ -489,33 +425,33 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  // ignore: deprecated_member_use
                   side: BorderSide(color: _errorColor.withOpacity(0.5)),
                 ),
-                child: _isLoggingOut
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(
-                        "Se Déconnecter",
-                        style: GoogleFonts.poppins(
-                          color: _errorColor,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 16,
+                child:
+                    _isLoggingOut
+                        ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                        : Text(
+                          "Se Déconnecter",
+                          style: GoogleFonts.poppins(
+                            color: _errorColor,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                          ),
                         ),
-                      ),
               ),
             ),
-            
+
             const SizedBox(height: 20),
           ],
         ),
       ),
     );
   }
-  
+
   Widget _buildSectionCard({required List<Widget> children}) {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -524,7 +460,6 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            // ignore: deprecated_member_use
             color: Colors.black.withOpacity(0.05),
             blurRadius: 12,
             offset: const Offset(0, 4),
@@ -537,7 +472,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
       ),
     );
   }
-  
+
   Widget _buildSectionTitle(String title) {
     return Text(
       title,
@@ -548,7 +483,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
       ),
     );
   }
-  
+
   Widget _buildProfileInfoItem({
     required IconData icon,
     required String title,
@@ -603,7 +538,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
       ),
     );
   }
-  
+
   Widget _buildStatItem({
     required IconData icon,
     required String value,
@@ -632,15 +567,12 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
         const SizedBox(height: 4),
         Text(
           label,
-          style: GoogleFonts.poppins(
-            fontSize: 12, 
-            color: _greyTextColor,
-          ),
+          style: GoogleFonts.poppins(fontSize: 12, color: _greyTextColor),
         ),
       ],
     );
   }
-  
+
   Widget _buildPreferenceItem({
     required IconData icon,
     required String title,
@@ -699,7 +631,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
       ),
     );
   }
-  
+
   void _showEditPhotoBottomSheet() {
     showModalBottomSheet(
       context: context,
@@ -711,7 +643,6 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
             borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
             boxShadow: [
               BoxShadow(
-                // ignore: deprecated_member_use
                 color: Colors.black.withOpacity(0.2),
                 blurRadius: 20,
                 spreadRadius: 0,
@@ -783,7 +714,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
       },
     );
   }
-  
+
   Widget _buildPhotoOption({
     required IconData icon,
     required String title,
@@ -792,14 +723,11 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
   }) {
     return ListTile(
       leading: Icon(icon, color: color),
-      title: Text(
-        title,
-        style: GoogleFonts.poppins(color: color),
-      ),
+      title: Text(title, style: GoogleFonts.poppins(color: color)),
       onTap: onTap,
     );
   }
-  
+
   void _showEditProfileDialog() {
     showDialog(
       context: context,
@@ -880,7 +808,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
       },
     );
   }
-  
+
   void _showSettingsBottomSheet() {
     showModalBottomSheet(
       context: context,
@@ -892,7 +820,6 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
             borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
             boxShadow: [
               BoxShadow(
-                // ignore: deprecated_member_use
                 color: Colors.black.withOpacity(0.2),
                 blurRadius: 20,
                 spreadRadius: 0,
@@ -989,7 +916,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
       },
     );
   }
-  
+
   Widget _buildSettingsOption({
     required IconData icon,
     required String title,
@@ -1005,11 +932,12 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
           fontWeight: FontWeight.w500,
         ),
       ),
-      trailing: trailing ?? const Icon(Icons.chevron_right, color: _greyTextColor),
+      trailing:
+          trailing ?? const Icon(Icons.chevron_right, color: _greyTextColor),
       onTap: onTap,
     );
   }
-  
+
   void _confirmLogout() {
     showDialog(
       context: context,
@@ -1027,9 +955,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
           ),
           content: Text(
             "Êtes-vous sûr de vouloir vous déconnecter de votre compte?",
-            style: GoogleFonts.poppins(
-              color: _greyTextColor,
-            ),
+            style: GoogleFonts.poppins(color: _greyTextColor),
           ),
           actions: [
             TextButton(
@@ -1060,39 +986,37 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
       },
     );
   }
-  
+
   void _performLogout() async {
     setState(() {
       _isLoggingOut = true;
     });
-    
+
     // Simulate logout process
     await Future.delayed(const Duration(seconds: 2));
-    
+
     // In a real app, you would:
     // 1. Clear user session
     // 2. Navigate to login screen
     // 3. Reset app state
-    
+
     setState(() {
       _isLoggingOut = false;
     });
-    
+
     _showSnackbar("Déconnexion réussie");
   }
-  
+
   void _showSnackbar(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
     );
   }
-  
+
   void _showEditDialog(String title, String currentValue) {
     showDialog(
       context: context,
@@ -1145,7 +1069,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
       },
     );
   }
-  
+
   void _showDatePicker() async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -1161,21 +1085,21 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
               onSurface: _textColor,
             ),
             textButtonTheme: TextButtonThemeData(
-              style: TextButton.styleFrom(
-                foregroundColor: _primaryColor,
-              ),
+              style: TextButton.styleFrom(foregroundColor: _primaryColor),
             ),
           ),
           child: child!,
         );
       },
     );
-    
+
     if (picked != null) {
-      _showSnackbar("Date de naissance mise à jour: ${picked.day}/${picked.month}/${picked.year}");
+      _showSnackbar(
+        "Date de naissance mise à jour: ${picked.day}/${picked.month}/${picked.year}",
+      );
     }
   }
-  
+
   void _showPaymentOptions() {
     showDialog(
       context: context,
@@ -1204,7 +1128,10 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
               ),
               const Divider(),
               ListTile(
-                leading: const Icon(Icons.add_circle_outline, color: _primaryColor),
+                leading: const Icon(
+                  Icons.add_circle_outline,
+                  color: _primaryColor,
+                ),
                 title: Text(
                   "Ajouter une nouvelle carte",
                   style: GoogleFonts.poppins(
@@ -1232,7 +1159,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
       },
     );
   }
-  
+
   void _showVerificationInfo() {
     showDialog(
       context: context,
@@ -1256,9 +1183,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
           ),
           content: Text(
             "Votre compte a été vérifié avec succès. Vous avez complété toutes les étapes de vérification nécessaires.",
-            style: GoogleFonts.poppins(
-              color: _greyTextColor,
-            ),
+            style: GoogleFonts.poppins(color: _greyTextColor),
           ),
           actions: [
             TextButton(
@@ -1273,7 +1198,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
       },
     );
   }
-  
+
   void _showChangePasswordDialog() {
     showDialog(
       context: context,

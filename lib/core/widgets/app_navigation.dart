@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:covoiturage_mobile/features/home/screens/home_screen.dart';
-import 'package:covoiturage_mobile/features/search/screens/search_ride_screen.dart';
 import 'package:covoiturage_mobile/features/myRides/screens/my_rides_screen.dart';
 import 'package:covoiturage_mobile/features/messages/screens/messages_screen.dart';
 import 'package:covoiturage_mobile/features/profile/screens/profile_screen.dart';
-import 'package:covoiturage_mobile/core/widgets/bottom_navigation_bar.dart'; // Importez votre custom bar
+import 'package:covoiturage_mobile/core/widgets/bottom_navigation_bar.dart';
 
 class AppNavigation extends StatefulWidget {
   const AppNavigation({super.key});
@@ -26,9 +25,9 @@ class _AppNavigationState extends State<AppNavigation> {
       HomeScreen(
         onTabChanged: _onTabChanged,
         onOfferRide: () {
+          // Handle offer ride action
         },
       ),
-      const SearchRideScreen(),
       const MyRidesScreen(),
       const MessagesScreen(),
       const ProfileScreen(),
@@ -67,7 +66,7 @@ class _AppNavigationState extends State<AppNavigation> {
       bottomNavigationBar: CustomBottomNavigationBar(
         currentIndex: _currentIndex,
         onTap: _onTabChanged,
-        unreadMessagesCount: 1, 
+        unreadMessagesCount: 1,
       ),
     );
   }
