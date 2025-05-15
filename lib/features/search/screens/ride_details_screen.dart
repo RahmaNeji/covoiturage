@@ -30,7 +30,6 @@ class RideDetailsScreen extends StatefulWidget {
 }
 
 class _RideDetailsScreenState extends State<RideDetailsScreen> {
-  late GoogleMapController _mapController;
   final Set<Marker> _markers = {};
   final Set<Polyline> _polylines = {};
 
@@ -44,7 +43,6 @@ class _RideDetailsScreenState extends State<RideDetailsScreen> {
             height: MediaQuery.of(context).size.height * 0.4,
             child: GoogleMap(
               onMapCreated: (controller) {
-                _mapController = controller;
                 // Add markers and polyline for the route
               },
               initialCameraPosition: const CameraPosition(

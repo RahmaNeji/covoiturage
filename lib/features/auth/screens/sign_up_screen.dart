@@ -467,6 +467,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
         decoration: BoxDecoration(
+          // ignore: deprecated_member_use
           color: isSelected ? _primaryColor.withOpacity(0.1) : Colors.white,
           border: Border.all(
             color: isSelected ? _primaryColor : _borderColor,

@@ -4,11 +4,11 @@ import 'package:covoiturage_mobile/core/providers/user_role_provider.dart';
 import 'package:covoiturage_mobile/features/splash/screens/welcome_screen.dart';
 
 void main() {
-  runApp(const MainApp());
+  runApp(const CovoitXApp());
 }
 
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
+class CovoitXApp extends StatelessWidget {
+  const CovoitXApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +16,7 @@ class MainApp extends StatelessWidget {
       providers: [ChangeNotifierProvider(create: (_) => UserRoleProvider())],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        title: 'Covoiturage',
+        title: 'CovoitX',
         theme: ThemeData(
           primaryColor: const Color(0xFF008955),
           colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF008955)),

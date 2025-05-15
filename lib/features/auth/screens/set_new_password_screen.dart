@@ -1,4 +1,5 @@
-import 'package:covoiturage_mobile/features/auth/screens/success_update_password_screen.dart';
+import 'package:covoiturage_mobile/core/widgets/app_navigation.dart';
+import 'package:covoiturage_mobile/features/auth/screens/sign_in_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -9,12 +10,14 @@ class SetNewPasswordScreen extends StatefulWidget {
   State<SetNewPasswordScreen> createState() => _SetNewPasswordScreenState();
 }
 
-class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
+class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> 
+    with SingleTickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
   bool _obscureNewPassword = true;
   bool _obscureConfirmPassword = true;
   bool _isNewPasswordInvalid = false;
   bool _isConfirmPasswordInvalid = false;
+  late AnimationController _animationController;
 
   final TextEditingController _newPasswordController = TextEditingController();
   final TextEditingController _confirmPasswordController =
@@ -28,10 +31,155 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
   static const _greyTextColor = Color(0xFF707070);
 
   @override
+  void initState() {
+    super.initState();
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    );
+  }
+
+  @override
   void dispose() {
     _newPasswordController.dispose();
     _confirmPasswordController.dispose();
+    _animationController.dispose();
     super.dispose();
+  }
+
+  void _showSuccessDialog() {
+    _animationController.forward();
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return Dialog(
+          insetPadding: const EdgeInsets.all(24),
+          backgroundColor: Colors.transparent,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+            decoration: BoxDecoration(
+              // ignore: deprecated_member_use
+              color: Colors.white.withOpacity(0.95),
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: [
+                BoxShadow(
+                  // ignore: deprecated_member_use
+                  color: Colors.black.withOpacity(0.06),
+                  blurRadius: 20,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Icône animée
+                ScaleTransition(
+                  scale: CurvedAnimation(
+                    parent: _animationController,
+                    curve: Curves.easeOutBack,
+                  ),
+                  child: Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Color(0xFFE5F8F0),
+                    ),
+                    child: const Icon(
+                      Icons.lock_open_rounded,
+                      color: Color(0xFF008955),
+                      size: 50,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                // Titre
+                Text(
+                  "Password Updated!",
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.poppins(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF008955),
+                    height: 1.3,
+                  ),
+                ),
+                const SizedBox(height: 10),
+
+                // Description
+                Text(
+                  "Your password has been successfully updated. You can now log in with your new credentials.",
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.poppins(
+                    fontSize: 15,
+                    color: Colors.grey[700],
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                // Bouton "Continue"
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(
+                              builder:
+                                  (context) => const AppNavigation(),
+                            ),
+                          );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF008955),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      elevation: 5,
+                      // ignore: deprecated_member_use
+                      shadowColor: const Color(0xFF008955).withOpacity(0.4),
+                    ),
+                    child: Text(
+                      "Continue",
+                      style: GoogleFonts.poppins(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+
+                // Lien "Back to Home"
+                TextButton(
+                  onPressed: () {
+                    Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const SignInScreen(),
+                          ),
+                        );
+                  },
+                  child: Text(
+                    "Back to Login",
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xFF008955),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -250,12 +398,7 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
           });
 
           if (!_isNewPasswordInvalid && !_isConfirmPasswordInvalid) {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const SuccessUpdatePasswordScreen(),
-              ),
-            );
+            _showSuccessDialog();
           }
         },
         style: ElevatedButton.styleFrom(

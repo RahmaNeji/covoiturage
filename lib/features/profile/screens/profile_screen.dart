@@ -1,4 +1,7 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:covoiturage_mobile/core/widgets/app_appbar.dart';
+import 'package:covoiturage_mobile/features/auth/screens/sign_in_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -995,16 +998,16 @@ class _ProfileScreenState extends State<ProfileScreen>
     // Simulate logout process
     await Future.delayed(const Duration(seconds: 2));
 
-    // In a real app, you would:
-    // 1. Clear user session
-    // 2. Navigate to login screen
-    // 3. Reset app state
+    // Navigate to SignInScreen and remove all previous routes
+    // ignore: use_build_context_synchronously
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (context) => SignInScreen()),
+      (Route<dynamic> route) => false,
+    );
 
     setState(() {
       _isLoggingOut = false;
     });
-
-    _showSnackbar("Déconnexion réussie");
   }
 
   void _showSnackbar(String message) {

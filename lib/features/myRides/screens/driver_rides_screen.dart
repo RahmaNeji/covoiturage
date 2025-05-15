@@ -222,6 +222,7 @@ class _DriverRidesScreenState extends State<DriverRidesScreen>
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
+                    // ignore: deprecated_member_use
                     color: _getStatusColor(status).withOpacity(0.1),
                     borderRadius: BorderRadius.circular(20),
                   ),

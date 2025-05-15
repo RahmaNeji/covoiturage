@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'dart:async';
 import 'package:covoiturage_mobile/features/auth/screens/set_new_password_screen.dart';
 import 'package:covoiturage_mobile/core/widgets/app_navigation.dart';
@@ -181,6 +183,7 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
               ),
               backgroundColor:
                   _isResendEnabled
+                      // ignore: duplicate_ignore
                       // ignore: deprecated_member_use
                       ? _primaryColor.withOpacity(0.05)
                       : Colors.transparent,

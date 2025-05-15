@@ -1,3 +1,4 @@
+import 'package:covoiturage_mobile/features/myRides/screens/my_rides_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -13,7 +14,7 @@ class PublishRideScreen extends StatefulWidget {
   final LatLng destinationPosition;
 
   const PublishRideScreen({
-    Key? key,
+    super.key,
     required this.initialDeparture,
     required this.initialDestination,
     required this.initialDate,
@@ -22,7 +23,7 @@ class PublishRideScreen extends StatefulWidget {
     required this.initialPrice,
     required this.departurePosition,
     required this.destinationPosition,
-  }) : super(key: key);
+  });
 
   @override
   State<PublishRideScreen> createState() => _PublishRideScreenState();
@@ -36,6 +37,8 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
   final _timeController = TextEditingController();
   final _seatsController = TextEditingController();
   final _priceController = TextEditingController();
+  final _carModelController = TextEditingController();
+  final _carColorController = TextEditingController();
   final _descriptionController = TextEditingController();
 
   bool _isSmokingAllowed = false;
@@ -51,6 +54,8 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
     _timeController.text = widget.initialTime;
     _seatsController.text = widget.initialSeats;
     _priceController.text = widget.initialPrice;
+    _carModelController.text = ''; // Valeur par défaut vide
+    _carColorController.text = ''; // Valeur par défaut vide
   }
 
   @override
@@ -180,6 +185,40 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                   ),
                 ],
               ),
+
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildTextField(
+                      controller: _carModelController,
+                      label: 'Modèle de voiture',
+                      icon: Icons.directions_car,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Veuillez entrer le modèle de votre voiture';
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: _buildTextField(
+                      controller: _carColorController,
+                      label: 'Couleur de la voiture',
+                      icon: Icons.color_lens,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Veuillez entrer la couleur de votre voiture';
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                ],
+              ),
+
               const SizedBox(height: 24),
               // Preferences
               Text(
@@ -388,7 +427,11 @@ class _PublishRideScreenState extends State<PublishRideScreen> {
                         Navigator.of(context).pop();
                         Navigator.of(context).pop();
                         // Navigate to Mes Trajets
-                        Navigator.pushReplacementNamed(context, '/mes-trajets');
+                        Navigator.pushReplacement(context,
+                          MaterialPageRoute(
+                            builder: (context) => const MyRidesScreen(),
+                          ),
+                        );
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF008955),
