@@ -40,7 +40,7 @@ class AppAppbar extends StatelessWidget implements PreferredSizeWidget {
       title: Text(
         title,
         style: GoogleFonts.poppins(
-          fontSize: 17,
+          fontSize: 18,
           fontWeight: FontWeight.w600,
           color: const Color(0xFF2E3E5C),
           letterSpacing: 0.2,
