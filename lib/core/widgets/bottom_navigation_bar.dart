@@ -1,10 +1,12 @@
-// ignore_for_file: deprecated_member_use
+// lib/core/widgets/custom_bottom_navigation_bar.dart
+// ignore_for_file: deprecated_member_use, duplicate_ignore
 
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
-import 'package:covoiturage_mobile/core/providers/user_role_provider.dart';
+import 'package:covoiturage_mobile/core/controllers/user_role_controller.dart';
 import 'package:covoiturage_mobile/core/enums/user_role.dart';
 
 class CustomBottomNavigationBar extends StatelessWidget {
@@ -21,81 +23,81 @@ class CustomBottomNavigationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final userRole = context.watch<UserRoleProvider>().currentRole;
-    final ridesLabel = userRole == UserRole.conducteur ? 'Trajets' : 'Réservations';
-    final searchLabel = userRole == UserRole.conducteur ? 'Planifier' : 'Rechercher';
-    final searchIcon = userRole == UserRole.conducteur ? Icons.add_road_rounded : Icons.search_rounded;
-    final searchOutlineIcon = userRole == UserRole.conducteur ? Icons.add_road_outlined : Icons.search_outlined;
+    final userRoleCtrl = Get.find<UserRoleController>();
+    
+    return Obx(() {
+      final userRole = userRoleCtrl.currentRole;
+      final ridesLabel = userRole == UserRole.conducteur ? 'Trajets' : 'Réservations';
+      final searchLabel = userRole == UserRole.conducteur ? 'Planifier' : 'Rechercher';
+      final searchIcon = userRole == UserRole.conducteur ? Icons.add_road_rounded : Icons.search_rounded;
+      final searchOutlineIcon = userRole == UserRole.conducteur ? Icons.add_road_outlined : Icons.search_outlined;
 
-    return Container(
-      height: 85,
-      margin: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 20,
-            spreadRadius: 0,
-            offset: const Offset(0, 5),
-          ),
-        ],
-        border: Border.all(color: Colors.white.withOpacity(0.3)),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Stack(
-            children: [
-              // Navigation items
-              Row(
-                children: [
-                  _buildNavItem(
-                    context,
-                    icon: searchOutlineIcon, // Icône inactive selon le rôle
-                    activeIcon: searchIcon,   // Icône active selon le rôle
-                    label: searchLabel,
-                    index: 0,
-                    isActive: currentIndex == 0,
-                  ),
-                  _buildNavItem(
-                    context,
-                    icon: Icons.directions_car_outlined,
-                    activeIcon: Icons.directions_car_rounded,
-                    label: ridesLabel,
-                    index: 1,
-                    isActive: currentIndex == 1,
-                  ),
-                  _buildNavItem(
-                    context,
-                    icon: Icons.message_outlined,
-                    activeIcon: Icons.message,
-                    label: 'Messages',
-                    index: 2,
-                    isActive: currentIndex == 2,
-                    badgeCount: unreadMessagesCount > 0 ? unreadMessagesCount : null,
-                  ),
-                  _buildNavItem(
-                    context,
-                    icon: Icons.person_outlined,
-                    activeIcon: Icons.person_rounded,
-                    label: 'Profil',
-                    index: 3,
-                    isActive: currentIndex == 3,
-                  ),
-                ],
-              ),
-            ],
+      return Container(
+        height: 85,
+        margin: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              // ignore: deprecated_member_use
+              color: Colors.black.withOpacity(0.1),
+              blurRadius: 20,
+              spreadRadius: 0,
+              offset: const Offset(0, 5),
+            ),
+          ],
+          // ignore: deprecated_member_use
+          border: Border.all(color: Colors.white.withOpacity(0.3)),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            child: Stack(
+              children: [
+                Row(
+                  children: [
+                    _buildNavItem(
+                      icon: searchOutlineIcon,
+                      activeIcon: searchIcon,
+                      label: searchLabel,
+                      index: 0,
+                      isActive: currentIndex == 0,
+                    ),
+                    _buildNavItem(
+                      icon: Icons.directions_car_outlined,
+                      activeIcon: Icons.directions_car_rounded,
+                      label: ridesLabel,
+                      index: 1,
+                      isActive: currentIndex == 1,
+                    ),
+                    _buildNavItem(
+                      icon: Icons.message_outlined,
+                      activeIcon: Icons.message,
+                      label: 'Messages',
+                      index: 2,
+                      isActive: currentIndex == 2,
+                      badgeCount: unreadMessagesCount > 0 ? unreadMessagesCount : null,
+                    ),
+                    _buildNavItem(
+                      icon: Icons.person_outlined,
+                      activeIcon: Icons.person_rounded,
+                      label: 'Profil',
+                      index: 3,
+                      isActive: currentIndex == 3,
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
-      ),
-    );
+      );
+    });
   }
 
-  Widget _buildNavItem(
-    BuildContext context, {
+  Widget _buildNavItem({
     required IconData icon,
     required IconData activeIcon,
     required String label,
@@ -112,6 +114,7 @@ class CustomBottomNavigationBar extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(0),
           onTap: () => onTap(index),
+          // ignore: deprecated_member_use
           splashColor: activeColor.withOpacity(0.1),
           highlightColor: activeColor.withOpacity(0.05),
           child: SizedBox(
@@ -126,10 +129,7 @@ class CustomBottomNavigationBar extends StatelessWidget {
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color:
-                            isActive
-                                ? activeColor.withOpacity(0.1)
-                                : Colors.transparent,
+                        color: isActive ? activeColor.withOpacity(0.1) : Colors.transparent,
                       ),
                       child: Icon(
                         isActive ? activeIcon : icon,
@@ -173,8 +173,7 @@ class CustomBottomNavigationBar extends StatelessWidget {
                       label,
                       style: GoogleFonts.poppins(
                         fontSize: 11,
-                        fontWeight:
-                            isActive ? FontWeight.w600 : FontWeight.w500,
+                        fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
                         color: isActive ? activeColor : inactiveColor,
                         height: 1.2,
                       ),
@@ -182,7 +181,7 @@ class CustomBottomNavigationBar extends StatelessWidget {
                     const SizedBox(height: 4),
                     if (isActive)
                       Container(
-                        width: getTextWidth(label),
+                        width: _getTextWidth(label),
                         height: 4,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
@@ -201,7 +200,7 @@ class CustomBottomNavigationBar extends StatelessWidget {
     );
   }
 
-  double getTextWidth(String text) {
+  double _getTextWidth(String text) {
     final TextPainter textPainter = TextPainter(
       text: TextSpan(
         text: text,

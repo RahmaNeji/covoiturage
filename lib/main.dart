@@ -1,7 +1,8 @@
+// lib/main.dart
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:covoiturage_mobile/core/providers/user_role_provider.dart';
-import 'package:covoiturage_mobile/features/splash/screens/welcome_screen.dart';
+import 'package:get/get.dart';
+import 'package:covoiturage_mobile/core/controllers/user_role_controller.dart';
+import 'package:covoiturage_mobile/features/splash/screens/splash_screen.dart';
 
 void main() {
   runApp(const CovoitXApp());
@@ -12,17 +13,17 @@ class CovoitXApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [ChangeNotifierProvider(create: (_) => UserRoleProvider())],
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: 'CovoitX',
-        theme: ThemeData(
-          primaryColor: const Color(0xFF008955),
-          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF008955)),
-        ),
-        home: const WelcomeScreen(),
+    return GetMaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'CovoitX',
+      theme: ThemeData(
+        primaryColor: const Color(0xFF008955),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF008955)),
       ),
+      initialBinding: BindingsBuilder(() {
+        Get.lazyPut(() => UserRoleController(), fenix: true);
+      }),
+      home: const SplashScreen(),
     );
   }
 }

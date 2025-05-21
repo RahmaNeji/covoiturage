@@ -64,7 +64,11 @@ class _ProfileScreenState extends State<ProfileScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _backgroundColor,
-      appBar: AppAppbar(title: "Mon Profil", isNotification: false, onActionPressed: _showSettingsBottomSheet,),
+      appBar: AppAppbar(
+        title: "Mon Profil",
+        isNotification: false,
+        onActionPressed: _showSettingsBottomSheet,
+      ),
       body: _buildProfileContent(),
     );
   }
@@ -469,13 +473,26 @@ class _ProfileScreenState extends State<ProfileScreen>
   }
 
   Widget _buildSectionTitle(String title) {
-    return Text(
-      title,
-      style: GoogleFonts.poppins(
-        fontSize: 16,
-        fontWeight: FontWeight.w700,
-        color: _textColor,
-      ),
+    return Row(
+      children: [
+        Container(
+          height: 24,
+          width: 4,
+          decoration: BoxDecoration(
+            color: _primaryColor,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Text(
+          title,
+          style: GoogleFonts.poppins(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: _textColor,
+          ),
+        ),
+      ],
     );
   }
 
@@ -804,128 +821,130 @@ class _ProfileScreenState extends State<ProfileScreen>
     );
   }
 
-void _showSettingsBottomSheet() {
-  showModalBottomSheet(
-    context: context,
-    backgroundColor: Colors.transparent,
-    isScrollControlled: true,
-    builder: (BuildContext context) {
-      return Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.2),
-                blurRadius: 20,
-                spreadRadius: 0,
-              ),
-            ],
+  void _showSettingsBottomSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (BuildContext context) {
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom,
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Center(
-                child: Container(
-                  width: 60,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(3),
-                  ),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(20),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  blurRadius: 20,
+                  spreadRadius: 0,
                 ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                "Paramètres",
-                style: GoogleFonts.poppins(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: _textColor,
-                ),
-              ),
-              const SizedBox(height: 20),
-              _buildSettingsOption(
-                icon: Icons.notifications_none,
-                title: "Notifications",
-                onTap: () {
-                  Navigator.pop(context);
-                  _showSnackbar("Paramètres de notification");
-                },
-              ),
-              _buildSettingsOption(
-                icon: Icons.language,
-                title: "Langue",
-                trailing: Text(
-                  "Français",
-                  style: GoogleFonts.poppins(
-                    color: _greyTextColor,
-                    fontSize: 14,
-                  ),
-                ),
-                onTap: () {
-                  Navigator.pop(context);
-                  _showSnackbar("Changement de langue");
-                },
-              ),
-              _buildSettingsOption(
-                icon: Icons.dark_mode_outlined,
-                title: "Mode sombre",
-                trailing: Switch(
-                  value: false,
-                  onChanged: (bool value) {},
-                  activeColor: _primaryColor,
-                ),
-                onTap: () {},
-              ),
-              const SizedBox(height: 20),
-              _buildSettingsOption(
-                icon: Icons.help_outline,
-                title: "Aide et support",
-                onTap: () {
-                  Navigator.pop(context);
-                  _showSnackbar("Ouverture de l'aide");
-                },
-              ),
-              _buildSettingsOption(
-                icon: Icons.privacy_tip_outlined,
-                title: "Politique de confidentialité",
-                onTap: () {
-                  Navigator.pop(context);
-                  _showSnackbar("Affichage des politiques");
-                },
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
-                  child: Text(
-                    "Fermer",
-                    style: GoogleFonts.poppins(
-                      fontSize: 16,
-                      color: _greyTextColor,
-                      fontWeight: FontWeight.w500,
+              ],
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Center(
+                  child: Container(
+                    width: 60,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[300],
+                      borderRadius: BorderRadius.circular(3),
                     ),
                   ),
                 ),
-              ),
-              SizedBox(height: MediaQuery.of(context).viewInsets.bottom),
-            ],
+                const SizedBox(height: 20),
+                Text(
+                  "Paramètres",
+                  style: GoogleFonts.poppins(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: _textColor,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                _buildSettingsOption(
+                  icon: Icons.notifications_none,
+                  title: "Notifications",
+                  onTap: () {
+                    Navigator.pop(context);
+                    _showSnackbar("Paramètres de notification");
+                  },
+                ),
+                _buildSettingsOption(
+                  icon: Icons.language,
+                  title: "Langue",
+                  trailing: Text(
+                    "Français",
+                    style: GoogleFonts.poppins(
+                      color: _greyTextColor,
+                      fontSize: 14,
+                    ),
+                  ),
+                  onTap: () {
+                    Navigator.pop(context);
+                    _showSnackbar("Changement de langue");
+                  },
+                ),
+                _buildSettingsOption(
+                  icon: Icons.dark_mode_outlined,
+                  title: "Mode sombre",
+                  trailing: Switch(
+                    value: false,
+                    onChanged: (bool value) {},
+                    activeColor: _primaryColor,
+                  ),
+                  onTap: () {},
+                ),
+                const SizedBox(height: 20),
+                _buildSettingsOption(
+                  icon: Icons.help_outline,
+                  title: "Aide et support",
+                  onTap: () {
+                    Navigator.pop(context);
+                    _showSnackbar("Ouverture de l'aide");
+                  },
+                ),
+                _buildSettingsOption(
+                  icon: Icons.privacy_tip_outlined,
+                  title: "Politique de confidentialité",
+                  onTap: () {
+                    Navigator.pop(context);
+                    _showSnackbar("Affichage des politiques");
+                  },
+                ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                    ),
+                    child: Text(
+                      "Fermer",
+                      style: GoogleFonts.poppins(
+                        fontSize: 16,
+                        color: _greyTextColor,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(height: MediaQuery.of(context).viewInsets.bottom),
+              ],
+            ),
           ),
-        ),
-      );
-    },
-  );
-}
+        );
+      },
+    );
+  }
 
   Widget _buildSettingsOption({
     required IconData icon,

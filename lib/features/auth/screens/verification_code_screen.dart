@@ -1,14 +1,14 @@
 // ignore_for_file: deprecated_member_use
 
 import 'dart:async';
-import 'package:covoiturage_mobile/features/auth/screens/set_new_password_screen.dart';
-import 'package:covoiturage_mobile/core/widgets/app_navigation.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pinput/pinput.dart';
+import 'package:covoiturage_mobile/core/controllers/user_role_controller.dart';
+import 'package:covoiturage_mobile/features/auth/screens/set_new_password_screen.dart';
+import 'package:covoiturage_mobile/core/widgets/app_navigation.dart';
 import 'package:covoiturage_mobile/core/enums/user_role.dart';
-import 'package:covoiturage_mobile/core/providers/user_role_provider.dart';
-import 'package:provider/provider.dart';
 
 class VerificationCodeScreen extends StatefulWidget {
   final bool isFromSignIn;
@@ -24,7 +24,8 @@ class VerificationCodeScreen extends StatefulWidget {
   State<VerificationCodeScreen> createState() => _VerificationCodeScreenState();
 }
 
-class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
+class _VerificationCodeScreenState extends State<VerificationCodeScreen>
+    with SingleTickerProviderStateMixin {
   static const _primaryColor = Color(0xFF008955);
   static const _borderColor = Color(0xFFB8B8B8);
   static const _textColor = Colors.black87;
@@ -33,16 +34,23 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
   bool _isResendEnabled = false;
   int _resendCountdown = 30;
   Timer? _timer;
+  final UserRoleController _userRoleCtrl = Get.find();
+  late AnimationController _animationController;
 
   @override
   void initState() {
     super.initState();
     _startResendTimer();
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    );
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _animationController.dispose();
     super.dispose();
   }
 
@@ -67,6 +75,118 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
     });
     _startResendTimer();
     debugPrint("Code resent");
+  }
+
+  void _handleVerificationSuccess() {
+    if (widget.selectedRole != null) {
+      _userRoleCtrl.setRole(widget.selectedRole!);
+    }
+    Get.offAll(() => const AppNavigation());
+  }
+
+  void _showSuccessDialog() {
+    _animationController.forward();
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return Dialog(
+          insetPadding: const EdgeInsets.all(24),
+          backgroundColor: Colors.transparent,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.95),
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.06),
+                  blurRadius: 20,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Icône animée
+                ScaleTransition(
+                  scale: CurvedAnimation(
+                    parent: _animationController,
+                    curve: Curves.easeOutBack,
+                  ),
+                  child: Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Color(0xFFE5F8F0),
+                    ),
+                    child: const Icon(
+                      Icons.verified_rounded,
+                      color: Color(0xFF008955),
+                      size: 50,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                // Titre
+                Text(
+                  "Account Verified!",
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.poppins(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF008955),
+                    height: 1.3,
+                  ),
+                ),
+                const SizedBox(height: 10),
+
+                // Description
+                Text(
+                  widget.isFromSignIn
+                      ? "Your account has been successfully verified. You can now reset your password and log in."
+                      : "Your account has been successfully verified. You can now enjoy all the features of CovoitX.",
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.poppins(
+                    fontSize: 15,
+                    color: Colors.grey[700],
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                // Bouton "Continue"
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: _handleVerificationSuccess,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF008955),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      elevation: 5,
+                      shadowColor: const Color(0xFF008955).withOpacity(0.4),
+                    ),
+                    child: Text(
+                      "Continue",
+                      style: GoogleFonts.poppins(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -95,9 +215,9 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
             _buildDescriptionText(),
             const SizedBox(height: 30),
             _buildPinInput(defaultPinTheme),
-            const SizedBox(height: 30), // Espace après les cases de code
-            _buildResendCodeSection(), // Section "Didn't receive..." placée ici
-            const Spacer(), // Pousse le bouton Verify en bas
+            const SizedBox(height: 30),
+            _buildResendCodeSection(),
+            const Spacer(),
             _buildVerifyButton(),
             const SizedBox(height: 40),
           ],
@@ -111,7 +231,7 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
       title: const Text(""),
       leading: IconButton(
         icon: const Icon(Icons.arrow_back, color: _textColor),
-        onPressed: () => Navigator.pop(context),
+        onPressed: () => Get.back(),
       ),
       elevation: 0,
       backgroundColor: Colors.transparent,
@@ -142,20 +262,23 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
       child: Pinput(
         length: 5,
         defaultPinTheme: defaultPinTheme.copyWith(
-          height: 55, // Réduit de 60 à 55 (-8%)
-          width: 55, // Réduit de 60 à 55 (-8%)
+          height: 55,
+          width: 55,
         ),
         focusedPinTheme: defaultPinTheme.copyWith(
-          height: 55, // Même hauteur réduite
-          width: 55, // Même largeur réduite
+          height: 55,
+          width: 55,
           decoration: defaultPinTheme.decoration!.copyWith(
             border: Border.all(color: _primaryColor, width: 2.5),
           ),
         ),
-        separatorBuilder:
-            (index) => const SizedBox(width: 15), // Réduit de 15 à 13
+        separatorBuilder: (index) => const SizedBox(width: 15),
         onCompleted: (pin) {
           debugPrint("Code entered: $pin");
+          // Simulate verification success after code entry
+          if (pin.length == 5) {
+            _showSuccessDialog();
+          }
         },
       ),
     );
@@ -181,12 +304,9 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
               ),
-              backgroundColor:
-                  _isResendEnabled
-                      // ignore: duplicate_ignore
-                      // ignore: deprecated_member_use
-                      ? _primaryColor.withOpacity(0.05)
-                      : Colors.transparent,
+              backgroundColor: _isResendEnabled
+                  ? _primaryColor.withOpacity(0.05)
+                  : Colors.transparent,
             ),
             icon: Icon(
               Icons.refresh,
@@ -215,115 +335,9 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
       child: ElevatedButton(
         onPressed: () {
           if (widget.isFromSignIn) {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (context) => SetNewPasswordScreen()),
-            );
+            Get.off(() => const SetNewPasswordScreen());
           } else {
-            showDialog(
-              context: context,
-              barrierDismissible: false,
-              builder:
-                  (context) => Dialog(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Container(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(20),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: const Color(0xFFE5F8F0),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.03),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: const Icon(
-                              Icons.verified,
-                              color: Color(0xFF008955),
-                              size: 60,
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-
-                          Text(
-                            "Account Verified!",
-                            style: GoogleFonts.poppins(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF008955),
-                              height: 1.3,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-
-                          Text(
-                            "Your account has been successfully verified. You can now book rides or share your car with confidence. Enjoy!",
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.poppins(
-                              fontSize: 15,
-                              color: Colors.grey[700],
-                              height: 1.5,
-                            ),
-                          ),
-
-                          const SizedBox(height: 24),
-
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton(
-                              onPressed: () {
-                                Navigator.of(context).pop();
-                                Navigator.of(context).pop();
-                                if (widget.selectedRole != null) {
-                                  context.read<UserRoleProvider>().setRole(
-                                    widget.selectedRole!,
-                                  );
-                                }
-                                Navigator.pushAndRemoveUntil(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => const AppNavigation(),
-                                  ),
-                                  (route) => false,
-                                );
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF008955),
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 16,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                                elevation: 5,
-                                shadowColor: const Color(
-                                  0xFF008955,
-                                ).withOpacity(0.4),
-                              ),
-                              child: Text(
-                                "Continue",
-                                style: GoogleFonts.poppins(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-            );
+            _showSuccessDialog();
           }
         },
         style: ElevatedButton.styleFrom(

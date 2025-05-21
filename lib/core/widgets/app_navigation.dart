@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:covoiturage_mobile/features/home/screens/home_screen.dart';
-import 'package:covoiturage_mobile/features/myRides/screens/my_rides_screen.dart';
+import 'package:covoiturage_mobile/features/passager/reservation/screens/my_rides_screen.dart';
 import 'package:covoiturage_mobile/features/messages/screens/messages_screen.dart';
 import 'package:covoiturage_mobile/features/profile/screens/profile_screen.dart';
 import 'package:covoiturage_mobile/core/widgets/bottom_navigation_bar.dart';
