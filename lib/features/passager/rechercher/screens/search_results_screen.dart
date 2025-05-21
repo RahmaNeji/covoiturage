@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:covoiturage_mobile/features/passager/reservation/screens/ride_details_screen.dart';
-import 'package:covoiturage_mobile/features/passager/reservation/screens/booking_confirmation_screen.dart';
+import 'package:covoiturage_mobile/features/passager/rechercher/screens/ride_details_screen.dart';
+import 'package:covoiturage_mobile/features/passager/rechercher/screens/booking_confirmation_screen.dart';
 
 class SearchResultsScreen extends StatefulWidget {
   final String departure;
