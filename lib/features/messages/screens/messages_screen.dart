@@ -27,7 +27,8 @@ class _MessagesScreenState extends State<MessagesScreen> {
           "isMe": false,
         },
         {
-          "text": "Bonjour Ahmed, oui il reste des places. À quelle heure souhaitez-vous partir ?",
+          "text":
+              "Bonjour Ahmed, oui il reste des places. À quelle heure souhaitez-vous partir ?",
           "time": DateTime.now().subtract(const Duration(hours: 1)),
           "isMe": true,
         },
@@ -37,7 +38,8 @@ class _MessagesScreenState extends State<MessagesScreen> {
           "isMe": false,
         },
         {
-          "text": "8h ça me convient parfaitement. Je vous enverrai le point de RDV",
+          "text":
+              "8h ça me convient parfaitement. Je vous enverrai le point de RDV",
           "time": DateTime.now().subtract(const Duration(minutes: 30)),
           "isMe": true,
         },
@@ -91,7 +93,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppAppbar(title: "Messages", actions: []),
+      appBar: AppAppbar(title: "Messages"),
       body: Column(
         children: [
           Padding(
@@ -120,7 +122,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                 final message = messages[index];
                 final time = message["time"] as DateTime;
                 final timeString = _formatTime(time);
-                
+
                 return Container(
                   margin: const EdgeInsets.only(bottom: 12),
                   decoration: BoxDecoration(
@@ -156,9 +158,10 @@ class _MessagesScreenState extends State<MessagesScreen> {
                     title: Text(
                       message["name"] as String,
                       style: GoogleFonts.poppins(
-                        fontWeight: message["unread"] as bool
-                            ? FontWeight.w600
-                            : FontWeight.w500,
+                        fontWeight:
+                            message["unread"] as bool
+                                ? FontWeight.w600
+                                : FontWeight.w500,
                       ),
                     ),
                     subtitle: Text(
@@ -224,11 +227,14 @@ class _MessagesScreenState extends State<MessagesScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => ChatScreen(
-          name: conversation["name"] as String,
-          avatar: conversation["avatar"] as String,
-          messages: List<Map<String, dynamic>>.from(conversation["messages"]),
-        ),
+        builder:
+            (context) => ChatScreen(
+              name: conversation["name"] as String,
+              avatar: conversation["avatar"] as String,
+              messages: List<Map<String, dynamic>>.from(
+                conversation["messages"],
+              ),
+            ),
       ),
     ).then((_) {
       // Marquer comme lu quand on revient de la conversation
@@ -327,9 +333,10 @@ class _ChatScreenState extends State<ChatScreen> {
               itemBuilder: (context, index) {
                 final message = _messages[index];
                 final isMe = message["isMe"] as bool;
-                
+
                 return Align(
-                  alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
+                  alignment:
+                      isMe ? Alignment.centerRight : Alignment.centerLeft,
                   child: Container(
                     margin: const EdgeInsets.only(bottom: 8),
                     padding: const EdgeInsets.symmetric(
@@ -337,19 +344,22 @@ class _ChatScreenState extends State<ChatScreen> {
                       vertical: 10,
                     ),
                     decoration: BoxDecoration(
-                      color: isMe
-                          // ignore: deprecated_member_use
-                          ? AppColors.primaryColor.withOpacity(0.1)
-                          : Colors.grey[200],
+                      color:
+                          isMe
+                              // ignore: deprecated_member_use
+                              ? AppColors.primaryColor.withOpacity(0.1)
+                              : Colors.grey[200],
                       borderRadius: BorderRadius.only(
                         topLeft: const Radius.circular(16),
                         topRight: const Radius.circular(16),
-                        bottomLeft: isMe
-                            ? const Radius.circular(16)
-                            : const Radius.circular(0),
-                        bottomRight: isMe
-                            ? const Radius.circular(0)
-                            : const Radius.circular(16),
+                        bottomLeft:
+                            isMe
+                                ? const Radius.circular(16)
+                                : const Radius.circular(0),
+                        bottomRight:
+                            isMe
+                                ? const Radius.circular(0)
+                                : const Radius.circular(16),
                       ),
                     ),
                     child: Column(
@@ -364,7 +374,9 @@ class _ChatScreenState extends State<ChatScreen> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          DateFormat('HH:mm').format(message["time"] as DateTime),
+                          DateFormat(
+                            'HH:mm',
+                          ).format(message["time"] as DateTime),
                           style: GoogleFonts.poppins(
                             fontSize: 10,
                             color: AppColors.greyTextColor,

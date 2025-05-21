@@ -22,7 +22,7 @@ class _AppNavigationState extends State<AppNavigation> {
     super.initState();
     _pageController = PageController(initialPage: _currentIndex);
     _screens = [
-      HomeScreen(onTabChanged: _changePage, onOfferRide: () => _changePage(1)),
+      HomeScreen(),
       const MyRidesScreen(),
       const MessagesScreen(),
       const ProfileScreen(),

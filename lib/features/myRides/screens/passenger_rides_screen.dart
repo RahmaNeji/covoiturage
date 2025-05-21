@@ -28,12 +28,8 @@ class _PassengerRidesScreenState extends State<PassengerRidesScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: AppAppbar(title: "Mes réservations", actions: [])),
+      appBar: AppAppbar(title: "Mes réservations"),
 
-        // title: Text(
-        //   'Mes Réservations',
-        //   style: GoogleFonts.poppins(fontSize: 20, fontWeight: FontWeight.w600),
-        // ),
       body: Column(
         children: [
           Container(

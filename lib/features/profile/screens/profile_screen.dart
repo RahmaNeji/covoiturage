@@ -64,15 +64,7 @@ class _ProfileScreenState extends State<ProfileScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _backgroundColor,
-      appBar: AppAppbar(
-        title: "Mon Profil",
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.settings, color: _primaryColor),
-            onPressed: _showSettingsBottomSheet,
-          ),
-        ],
-      ),
+      appBar: AppAppbar(title: "Mon Profil", isNotification: false, onActionPressed: _showSettingsBottomSheet,),
       body: _buildProfileContent(),
     );
   }
@@ -812,12 +804,17 @@ class _ProfileScreenState extends State<ProfileScreen>
     );
   }
 
-  void _showSettingsBottomSheet() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) {
-        return Container(
+void _showSettingsBottomSheet() {
+  showModalBottomSheet(
+    context: context,
+    backgroundColor: Colors.transparent,
+    isScrollControlled: true,
+    builder: (BuildContext context) {
+      return Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
+        child: Container(
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
@@ -829,16 +826,18 @@ class _ProfileScreenState extends State<ProfileScreen>
               ),
             ],
           ),
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 60,
-                height: 6,
-                decoration: BoxDecoration(
-                  color: Colors.grey[300],
-                  borderRadius: BorderRadius.circular(3),
+              Center(
+                child: Container(
+                  width: 60,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: Colors.grey[300],
+                    borderRadius: BorderRadius.circular(3),
+                  ),
                 ),
               ),
               const SizedBox(height: 20),
@@ -879,7 +878,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                 title: "Mode sombre",
                 trailing: Switch(
                   value: false,
-                  onChanged: (value) {},
+                  onChanged: (bool value) {},
                   activeColor: _primaryColor,
                 ),
                 onTap: () {},
@@ -902,23 +901,31 @@ class _ProfileScreenState extends State<ProfileScreen>
                 },
               ),
               const SizedBox(height: 20),
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(
-                  "Fermer",
-                  style: GoogleFonts.poppins(
-                    fontSize: 16,
-                    color: _greyTextColor,
-                    fontWeight: FontWeight.w500,
+              SizedBox(
+                width: double.infinity,
+                child: TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                  ),
+                  child: Text(
+                    "Fermer",
+                    style: GoogleFonts.poppins(
+                      fontSize: 16,
+                      color: _greyTextColor,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ),
+              SizedBox(height: MediaQuery.of(context).viewInsets.bottom),
             ],
           ),
-        );
-      },
-    );
-  }
+        ),
+      );
+    },
+  );
+}
 
   Widget _buildSettingsOption({
     required IconData icon,
